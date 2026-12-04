@@ -1,0 +1,2744 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Legado da Névoa</title>
+    <meta name="author" content="Luiz">
+    <meta name="description" content="Uma aventura de fantasia sobre coragem, ouro e escolhas.">
+    <meta name="version" content="1.0">
+    <link rel="icon" href="/assets/legado.png">
+    <style id="moira-runtime-styles">
+        @import url("https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap");
+
+        :root {
+            --bg-dark: #190033;
+            --bg-panel: #33034c;
+            --border: #a675c0;
+            --text: #ffffff;
+            --save: #2563eb;
+            --restart: #dc2626;
+        }
+
+        html {
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            font-family: "Lexend", sans-serif;
+        }
+
+        body {
+            display: flex;
+            gap: 40px;
+            height: 98%;
+        }
+
+        /* ---------- Sidebar ---------- */
+        #moira-sidebar {
+            position: relative;
+            flex-shrink: 0;
+            min-width: 192px;
+            max-width: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 8px;
+            background-color: var(--bg-panel);
+            border: 0.5px solid var(--border);
+            border-radius: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        #moira-sidebar.collapsed {
+            display: none;
+        }
+
+        .moira-resize-handle {
+            position: absolute;
+            top: auto;
+            right: -2px;
+            width: 4px;
+            height: 96%;
+            cursor: ew-resize;
+            touch-action: none;
+            z-index: 1000;
+        }
+
+        .moira-resize-handle:hover {
+            background-color: color-mix(in srgb, var(--border) 30%, transparent);
+        }
+
+        #moira-nav {
+            width: 80%;
+            height: 98%;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .moira-nav-first {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 48px;
+        }
+
+        .moira-nav-buttons-container {
+            width: 70%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .moira-story-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .moira-story-info p {
+            margin: 0;
+        }
+
+        .moira-game-stats {
+            width: 90%;
+            height: 48%;
+            margin: 12px 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .moira-core-buttons-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        #moira-story-title {
+            font-size: x-large;
+            font-weight: 700;
+        }
+
+        #moira-story-subtitle {
+            font-size: large;
+            font-weight: 600;
+            color: color-mix(in srgb, currentColor 80%, transparent);
+        }
+
+        #moira-default-cover {
+            width: 88px;
+            height: 88px;
+            margin-bottom: 12px;
+            border-radius: 100%;
+            background-color: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #moira-default-cover svg {
+            width: 60%;
+            height: 60%;
+        }
+
+        .moira-sidebar-toggle {
+            position: fixed;
+            top: 18px;
+            left: 18px;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 4px;
+            background-color: var(--bg-panel);
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .moira-sidebar-toggle svg {
+            color: currentColor;
+        }
+
+        .moira-sidebar-toggle:hover {
+            background-color: color-mix(in srgb, var(--border) 30%, var(--bg-panel));
+        }
+
+        /* ---------- Buttons ---------- */
+        .moira-nav-buttons,
+        .moira-buttons {
+            background-color: transparent;
+            color: var(--text);
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+        }
+
+        .moira-nav-buttons {
+            width: 32px;
+            height: 32px;
+            padding: 2px;
+            border-radius: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .moira-nav-buttons svg {
+            color: currentColor;
+        }
+
+        .moira-buttons {
+            min-width: 100px;
+            min-height: 28px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .moira-nav-buttons:hover,
+        .moira-buttons:hover {
+            background-color: color-mix(in srgb, var(--border) 20%, transparent);
+        }
+
+        .moira-nav-buttons:active,
+        .moira-buttons:active {
+            background-color: color-mix(in srgb, var(--border) 40%, transparent);
+        }
+
+        .moira-nav-buttons:disabled {
+            border-color: color-mix(in srgb, var(--border) 70%, white);
+            opacity: 80%;
+            cursor: not-allowed;
+        }
+
+        #moira-safe-button {
+            background-color: var(--save);
+            border: none;
+        }
+
+        #moira-danger-button {
+            background-color: var(--restart);
+            border: none;
+        }
+
+        /* ---------- Story content ---------- */
+        #story-reader {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1;
+            min-width: 0;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        #story-current-page {
+            padding: 24px;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+        }
+
+        h1 {
+            font-weight: bold;
+        }
+
+        .page-text-block {
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        /* ---------- Dialog ---------- */
+        dialog[open] {
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            justify-content: start;
+        }
+
+        .moira-dialog {
+            padding: 24px;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .moira-dialog::backdrop {
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .moira-dialog-header {
+            display: flex;
+            flex-direction: row-reverse;
+        }
+
+        .moira-dialog-close {
+            width: 24px;
+            height: 24px;
+            border-radius: 100%;
+            background-color: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--border);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .moira-dialog-content {
+            line-height: 1.5;
+            color: var(--text);
+        }
+
+        .moira-dialog-text {
+            margin: 16px 0;
+            line-height: 1.5;
+        }
+
+        .moira-dialog-button-container {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .moira-save-slots-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .moira-save-section-title {
+            font-size: larger;
+            font-weight: 700;
+            margin: 8px 0 4px;
+        }
+
+        .moira-save-slot-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .moira-slot-label-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .moira-slot-label-content p {
+            margin: 0;
+        }
+
+        .moira-save-slot-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        a:visited {
+            color: var(--save);
+        }
+
+        @media (max-width: 768px) {
+            #moira-sidebar {
+                display: flex;
+                transform: translateX(0);
+                transition: transform 0.3s ease;
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100%;
+                z-index: 999;
+                touch-action: pan-y;
+            }
+
+            #moira-sidebar.collapsed {
+                display: flex;
+                transform: translate(-100%);
+            }
+
+            .moira-resize-handle {
+                display: none;
+            }
+
+            main {
+                touch-action: pan-y;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <button type="button" class="moira-sidebar-toggle" aria-label="Toggle sidebar" aria-expanded="false"
+        aria-controls="moira-sidebar">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+    </button>
+    <aside id="moira-sidebar">
+        <div class="moira-resize-handle" aria-hidden="true"></div>
+        <nav id="moira-nav">
+            <div class="moira-nav-first">
+                <div class="moira-nav-buttons-container">
+                    <button type="button" class="moira-nav-buttons" id="backward-button" aria-label="Previous page">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <line x1="19" y1="12" x2="5" y2="12" />
+                            <polyline points="12 19 5 12 12 5" />
+                        </svg>
+                    </button>
+                    <button type="button" class="moira-nav-buttons" id="forward-button" aria-label="Next page">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                            <polyline points="12 5 19 12 12 19" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="moira-story-info">
+                    <div id="moira-default-cover" role="img" aria-label="Story cover">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="6" x2="10" y1="11" y2="11" />
+                            <line x1="8" x2="8" y1="9" y2="13" />
+                            <line x1="15" x2="15.01" y1="12" y2="12" />
+                            <line x1="18" x2="18.01" y1="10" y2="10" />
+                            <path
+                                d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+                        </svg>
+                    </div>
+                    <p id="moira-story-title">
+                        O Legado da Névoa
+                    </p>
+                    <p id="moira-story-subtitle">
+                        Uma jornada de escolhas
+                    </p>
+                </div>
+            </div>
+            <div class="moira-game-stats"></div>
+            <div class="moira-core-buttons-container">
+                <div class="moira-game-menu"></div>
+                <button onClick="moira.saveGameDialog()" type="button" class="moira-buttons"
+                    id="moira-safe-button">Save</button>
+                <button type="button" onClick="moira.restartGameDialog()" class="moira-buttons"
+                    id="moira-danger-button">Restart</button>
+            </div>
+        </nav>
+    </aside>
+    <div id="story-reader">
+        <header id="story-header">
+
+        </header>
+        <main id="story-current-page">
+
+        </main>
+        <footer id="story-footer">
+
+        </footer>
+    </div>
+    <div id="story-page-data" style="display: none;">
+        <div data-page-name="data" id="data" data-tags="" data-especial-tags="" style="display: none">
+            <span data-title="O Legado da Névoa"></span><span data-subtitle="Uma jornada de escolhas"></span><span
+                data-favicon="/assets/legado.png"></span><span data-author="Luiz"></span><span
+                data-description="Uma aventura de fantasia sobre coragem, ouro e escolhas."></span><span
+                data-language="pt-br"></span><span data-version="1.0"></span>
+        </div>
+        <div data-page-name="variables" id="variables" data-tags="" data-especial-tags="" style="display: none">
+            <span class="page-text-block">
+            </span><span data-variable-command="set" data-variable-name="vida" data-variable-type="number"
+                data-variable-value="100" style="display:none;"></span><span class="page-text-block">
+            </span><span data-variable-command="set" data-variable-name="ouro" data-variable-type="number"
+                data-variable-value="50" style="display:none;"></span><span class="page-text-block">
+            </span><span data-variable-command="set" data-variable-name="nome" data-variable-type="string"
+                data-variable-value="" style="display:none;"></span><span class="page-text-block">
+            </span><span data-variable-command="set" data-variable-name="tem_chave" data-variable-type="boolean"
+                data-variable-value="false" style="display:none;"></span><span class="page-text-block">
+            </span><span data-variable-command="set" data-variable-name="apelidos" data-variable-type="list"
+                data-variable-value='["Guerreiro", "Sombra"]' style="display:none;"></span><span
+                class="page-text-block">
+            </span><span data-variable-command="set" data-variable-name="inventario" data-variable-type="list"
+                data-variable-value="[]" style="display:none;"></span><span class="page-text-block">
+            </span><span data-variable-command="set" data-variable-name="pocoes" data-variable-type="number"
+                data-variable-value="0" style="display:none;"></span><span class="page-text-block">
+            </span><span data-variable-command="set" data-variable-name="tentativas" data-variable-type="number"
+                data-variable-value="3" style="display:none;"></span><span class="page-text-block">
+
+            </span>
+        </div>
+        <header data-page-name="header" id="header" data-tags="" data-especial-tags=""><span class="page-text-block">⭐ O
+                Legado da Névoa — Viajante: </span><span data-variable-name="nome"></span><span class="page-text-block">
+
+            </span></header>
+        <div data-page-name="menu" id="menu" data-tags="" data-especial-tags="" style="display: none">
+            <span class="page-text-block">
+            </span><a href="#" class="page-link as-button" data-page-target="opcoes" data-page-id="opcoes"
+                onclick='moira.goToPage("opcoes")'>Opções</a><span class="page-text-block">
+
+            </span>
+        </div>
+        <div data-page-name="stats" id="stats" data-tags="" data-especial-tags="" style="display: none">
+            <span class="page-text-block">Vida= </span><span data-variable-name="vida"></span><span
+                class="page-text-block">Ouro= </span><span data-variable-name="ouro"></span><span
+                class="page-text-block">Poções= </span><span data-variable-name="pocoes"></span><span
+                class="page-text-block">
+
+            </span><span class="conditional" data-conditional="true" data-watches="tem_chave"><span
+                    data-if="$tem_chave"><span class="if-body"><span class="page-text-block">Chave
+                            obtida!</span></span></span></span><span class="page-text-block">
+
+            </span>
+        </div>
+        <footer data-page-name="footer" id="footer" data-tags="" data-especial-tags=""><span class="page-text-block">©
+                2026 O Legado da Névoa — autor: Luiz</span></footer>
+        <div data-page-name="extensions" id="extensions" data-tags="" data-especial-tags="" style="display: none"><span
+                data-custom-key="custom-value"></span></div>
+        <section data-page-name="start" id="start" data-tags="" data-especial-tags="storySave">
+            <h1>✨ O Legado da Névoa</h1>
+            <p class="page-paragraph"><span class="page-text-block">A vila de <strong>Alvorada</strong> dorme sob uma
+                    névoa que nenhum morador consegue atravessar.
+                    Dizem que além dela existe um antigo <em>legado</em> perigosamente brilhante.</span></p>
+            <p class="page-paragraph"><span class="page-text-block">Antes de partir, apresente-se:</span></p>
+            <div class="input-wrapper">
+                <label for="nome">Seu nome</label><input id="nome" data-variable-name="nome" data-variable-input=""
+                    type="text" class="input-big" required="required">
+            </div>
+            <p class="page-paragraph"><span class="page-text-block">
+                </span></p>
+            <div class="input-wrapper">
+                <label for="idade">Idade</label><input id="idade" data-variable-name="idade" data-variable-input=""
+                    type="number" min="0" max="120">
+            </div>
+            <p class="page-paragraph"><img src="vilarejo.png" width="520" class="cenario" alt=""></p>
+            <p class="page-paragraph"><span class="page-text-block">O conselho da vila está reunido. Três caminhos se
+                    abrem:</span></p>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-target="taverna" data-page-id="taverna"
+                    onclick='moira.goToPage("taverna")'
+                    data-commands='[{"type": "variable", "name": "ouro", "op": "sub", "val": 10}, {"type": "function", "name": "playSound", "args": ["porta", "1"]}]'>Entrar
+                    na taverna</a><span class="page-text-block">
+                </span><a href="#" class="page-link" data-page-target="floresta" data-page-id="floresta"
+                    onclick='moira.goToPage("floresta")'
+                    data-commands='[{"type": "function", "name": "playSound", "args": ["vento", "1"]}]'>Atravessar a
+                    floresta</a><span class="page-text-block">
+                </span><a href="#" class="page-link" data-page-target="opcoes" data-page-id="opcoes"
+                    onclick='moira.goToPage("opcoes")'>Visitar as opções</a></p>
+        </section>
+        <section data-page-name="taverna" id="taverna" data-tags="" data-especial-tags="">
+            <h1>A Taverna do Gato Esquecido</h1>
+            <p class="page-paragraph"><span class="page-text-block">O cheiro de hidromel toma conta do salão.</span></p>
+            <span class="conditional" data-conditional="true" data-watches="ouro"><span data-if="$ouro &gt;= 20"><span
+                        class="if-body"><span class="page-text-block">Você pode pagar uma rodada de hidromel. </span><a
+                            href="#" class="page-link" data-page-target="taverna" data-page-id="taverna"
+                            onclick='moira.goToPage("taverna")'
+                            data-commands='[{"type": "variable", "name": "ouro", "op": "sub", "val": 20}, {"type": "variable", "name": "vida", "op": "add", "val": 15}, {"type": "function", "name": "playSound", "args": ["taverna", "1"]}]'>Beber
+                            hidromel</a><span class="page-text-block">
+
+                        </span><a href="#" class="page-link" data-page-target="mercado" data-page-id="mercado"
+                            onclick='moira.goToPage("mercado")'
+                            data-commands='[{"type": "variable", "name": "ouro", "op": "sub", "val": 30}, {"type": "variable", "name": "pocoes", "op": "add", "val": 1}]'>Comprar
+                            poção</a><span class="page-text-block">
+
+                        </span></span></span><span data-elif="$ouro &gt;= 10"><span class="elif-body"><span
+                            class="page-text-block">Você quase não tem ouro, mas ainda pode contar uma história em troca
+                            de uma sopa. </span><a href="#" class="page-link" data-page-target="taverna"
+                            data-page-id="taverna" onclick='moira.goToPage("taverna")'
+                            data-commands='[{"type": "variable", "name": "vida", "op": "add", "val": 10}]'>Contar uma
+                            história</a><span class="page-text-block">
+
+                        </span></span></span><span data-else="true"><span class="else-body"><span
+                            class="page-text-block">O taverneiro balança a cabeça. Seu bolso está vazio. </span><a
+                            href="#" class="page-link" data-page-target="taverna" data-page-id="taverna"
+                            onclick='moira.goToPage("taverna")'
+                            data-commands='[{"type": "variable", "name": "vida", "op": "sub", "val": 5}]'>Pedir
+                            encarecidamente</a><span class="page-text-block">
+
+                        </span></span></span></span>
+            <p class="page-paragraph"><span class="page-text-block">Ouve-se um sussurro sobre a chave da névoa.</span>
+            </p>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-isAppend="true"
+                    onclick="moira.appendPageContent(this)">Escutar o sussurro</a></p>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-isExpandable="true" data-target="carta"
+                    onclick="moira.expandPageContent(this)">Ler o pergaminho dobrado</a></p>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-target="floresta" data-page-id="floresta"
+                    onclick='moira.goToPage("floresta")'>Sair para a floresta</a></p>
+        </section>
+        <section data-page-name="floresta" id="floresta" data-tags="" data-especial-tags="">
+            <h1>A Floresta da Névoa</h1>
+            <p class="page-paragraph"><span class="page-text-block">Árvores tortas formam um teto denso. A névoa aqui é
+                    espessa.</span></p>
+            <span data-while-loop="" data-while-condition="$tentativas &gt; 0" data-watches="tentativas"><span
+                    class="page-text-block">Você procura uma saída... </span><span
+                    data-variable-name="tentativas"></span><span class="page-text-block"> tentativa(s) restante(s).
+                </span><span data-variable-command="math-op" data-variable-op="sub" data-variable-name="tentativas"
+                    data-variable-value="1" style="display:none;"></span><span class="page-text-block">
+                </span></span>
+            <p class="page-paragraph"><span class="page-text-block">Você encontra uma clareira com um baú de
+                    pedra.</span></p>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-isAppend="true"
+                    onclick="moira.appendPageContent(this)"
+                    data-commands='[{"type": "variable", "name": "ouro", "op": "add", "val": 25}, {"type": "variable", "name": "inventario", "op": "set", "val": ["mapa"]}]'>Abrir
+                    o baú</a></p>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-isExpandable="true" data-target="caverna"
+                    onclick="moira.expandPageContent(this)">Examinar a fenda escura</a></p>
+            <p class="page-paragraph"><span class="page-text-block">Seu inventário agora carrega:</span></p>
+            <span data-for-loop="" data-for-item="$item" data-for-iterable="$inventario">
+                <ul>
+                    <li>
+                        <span data-variable-name="item"></span><span class="page-text-block">
+                        </span>
+                    </li>
+                </ul>
+            </span><span class="conditional" data-conditional="true" data-watches="pocoes"><span
+                    data-if="$pocoes &gt; 0"><span class="if-body"><span class="page-text-block">Você carrega
+                        </span><span data-variable-name="pocoes"></span><span class="page-text-block"> poção(ões)
+                            consigo.</span></span></span></span>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-target="start" data-page-id="start"
+                    onclick='moira.goToPage("start")'>Voltar à vila</a></p>
+        </section>
+        <section data-page-name="carta" id="carta" data-tags="" data-especial-tags="">
+            <h1>O Pergaminho Dobrado</h1>
+            <p class="page-paragraph"><span class="page-text-block">A tinta antiga revela um aviso:</span></p>
+            <blockquote>
+                <p>"Quem segue a névoa sem a chave nunca mais volta."</p>
+            </blockquote>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-target="taverna" data-page-id="taverna"
+                    onclick='moira.goToPage("taverna")'>Voltar</a></p>
+        </section>
+        <section data-page-name="caverna" id="caverna" data-tags="" data-especial-tags="noReturn">
+            <h1>A Fenda Negra</h1>
+            <p class="page-paragraph"><span class="page-text-block">A fenda engole a luz. Lá dentro, um portão trancado
+                    impede o avanço.</span></p>
+            <span class="conditional" data-conditional="true" data-watches="tem_chave"><span data-if="$tem_chave"><span
+                        class="if-body"><span class="page-text-block">A chave gira na fechadura com um clique seco. ✨
+                        </span><a href="#" class="page-link" data-page-target="fim" data-page-id="fim"
+                            onclick='moira.goToPage("fim")'>Entrar no salão do legado</a><span class="page-text-block">
+
+                        </span></span></span><span data-else="true"><span class="else-body"><span
+                            class="page-text-block">O portão é maciço e sem fechadura aparente.</span><span
+                            data-for-loop="" data-for-item="$i" data-for-iterable="3"><span class="page-text-block">Você
+                                tenta forçar o portão... </span><span data-variable-name="i"></span><span
+                                class="page-text-block">
+
+                            </span><span class="conditional" data-conditional="true" data-watches="i"><span
+                                    data-if="$i == 2"><span class="if-body"><span class="page-text-block">
+                                        </span><span data-break=""></span><span class="page-text-block">
+                                        </span></span></span></span><span class="page-text-block">
+                            </span></span><span class="page-text-block">Sem a chave, não há passagem. 😢 </span><a
+                            href="#" class="page-link" data-page-target="start" data-page-id="start"
+                            onclick='moira.goToPage("start")'>Recomeçar do começo</a><span class="page-text-block">
+
+                        </span></span></span></span>
+        </section>
+        <section data-page-name="opcoes" id="opcoes" data-tags="" data-especial-tags="">
+            <h1>Opções</h1>
+            <p class="page-paragraph"><span class="page-text-block">Como </span><span
+                    data-variable-name="nome"></span><span class="page-text-block"> prefere caminhar?</span></p>
+            <div class="input-wrapper">
+                <label for="apelidos">Renomear primeiro apelido</label><input id="apelidos"
+                    data-variable-name="apelidos" data-variable-input="" data-variable-list-index="0" type="text">
+            </div>
+            <p class="page-paragraph"><span class="page-text-block">
+                </span></p>
+            <div class="input-wrapper"><label for="aceito">Aceito o destino<input id="aceito"
+                        data-variable-name="aceito" data-variable-input="" type="checkbox"></label></div>
+            <p class="page-paragraph"><span class="page-text-block">Você também pode ajustar sua sorte: </span></p>
+            <div class="input-wrapper">
+                <label for="ouro">Ouro</label><input id="ouro" data-variable-name="ouro" data-variable-input=""
+                    type="number">
+            </div>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-target="start" data-page-id="start"
+                    onclick='moira.goToPage("start")'>Voltar para a vila</a></p>
+        </section>
+        <section data-page-name="mercado" id="mercado" data-tags="" data-especial-tags="">
+            <h1>Mercado da Feira</h1>
+            <p class="page-paragraph"><span class="page-text-block">Uma banca ambulante brilha com frascos
+                    coloridos.</span></p>
+            <p class="page-paragraph"><a href="#" class="page-link" data-page-target="mercado" data-page-id="mercado"
+                    onclick='moira.goToPage("mercado")'
+                    data-commands='[{"type": "variable", "name": "ouro", "op": "sub", "val": 30}, {"type": "variable", "name": "pocoes", "op": "add", "val": 1}]'>Comprar
+                    poção</a><span class="page-text-block">
+                </span><a href="#" class="page-link" data-page-target="floresta" data-page-id="floresta"
+                    onclick='moira.goToPage("floresta")'>Ir para a floresta</a></p>
+        </section>
+        <section data-page-name="fim" id="fim" data-tags="" data-especial-tags="">
+            <h1>🏆 O Salão do Legado</h1>
+            <p class="page-paragraph"><span class="page-text-block">No centro da câmara, um artefato flutua acima de um
+                    altar.</span></p>
+            <p class="page-paragraph"><span class="page-text-block">Sua jornada em números:</span></p>
+            <ul>
+                <li>Vida final:<span data-variable-name="vida"></span>
+                </li>
+                <li>Ouro final:<span data-variable-name="ouro"></span>
+                </li>
+                <li>Poções:<span data-variable-name="pocoes"></span>
+                </li>
+                <li>Apelido favorito:<span data-variable-name="apelidos" data-variable-list-index="0"></span>
+                </li>
+            </ul>
+            <span class="conditional" data-conditional="true" data-watches="ouro,vida"><span
+                    data-if="$vida &gt; 50 and $ouro &gt;= 50"><span class="if-body"><span class="page-text-block">Você
+                            termina a lenda como uma figura iluminada. 👍</span></span></span><span
+                    data-elif="$vida &gt; 0"><span class="elif-body"><span class="page-text-block">Vivo, ainda que no
+                            limite — a lenda continua. 😄</span></span></span><span data-else="true"><span
+                        class="else-body"><span class="page-text-block">A névoa o envolve por último...
+                            😢</span></span></span></span>
+            <p class="page-paragraph"><span class="page-text-block">
+                </span></p>
+        </section>
+    </div>
+    <script id="story-script">// engine/utils.ts
+        function resolveMathExpression(varListIndex, lookup, floor = true) {
+            const resolved = varListIndex.replace(/\$(\w+)/g, (_, varName) => {
+                const v = lookup(varName);
+                if (!v) {
+                    console.error(`[MOIRA] ${varName} not found, impossible to solve ${varListIndex}`);
+                    return "0";
+                }
+                if (v.type !== "number") {
+                    console.error(`[MOIRA] ${varName} is not a number, impossible to solve ${varListIndex}`);
+                    return "0";
+                }
+                return String(v.value);
+            });
+            const result = new Function(`return (${resolved})`)();
+            if (floor) {
+                return !isNaN(result) ? Math.floor(result) : 0;
+            }
+            return !isNaN(result) ? result : 0;
+        }
+        function indexIsValid(list, index) {
+            return index >= 0 && index < list.length;
+        }
+        function logListIndexError(varName, index) {
+            console.error(`[MOIRA] [INDEX_ERROR: {${varName}[${index}]]`);
+        }
+        function parseListValue(raw) {
+            if (Array.isArray(raw))
+                return raw;
+            if (typeof raw !== "string")
+                return [raw];
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed))
+                    return parsed;
+            } catch {
+                console.error("");
+            }
+            return raw.split(",").map((s) => s.trim());
+        }
+        function resolveListItem(item, variableMan) {
+            if (typeof item === "string" && item.startsWith("$")) {
+                const ref = variableMan.findVariable(item.slice(1));
+                if (ref)
+                    return ref.value;
+                console.error(`[Moira] List item ${item} references an undefined variable.`);
+                return item;
+            }
+            return item;
+        }
+        function coerceValue(value, varType, varMan) {
+            let newValue = null;
+            if (varType === "number") {
+                newValue = Number(value);
+            } else if (varType === "boolean") {
+                newValue = typeof value === "string" ? value.toLocaleLowerCase() === "true" : Boolean(value);
+            } else if (varType === "list") {
+                newValue = parseListValue(value).map((item) => resolveListItem(item, varMan));
+            } else {
+                newValue = value;
+            }
+            return newValue;
+        }
+        function getTargetList(variable, index) {
+            const list = Array.isArray(variable.value) ? variable.value : undefined;
+            if (index !== undefined && list !== undefined) {
+                return {
+                    list,
+                    isListElement: true,
+                    index,
+                    target: list[index]
+                };
+            }
+            return {
+                list,
+                isListElement: false,
+                index: undefined,
+                target: variable.value
+            };
+        }
+        function commandForOp(op) {
+            if (op === "toggle")
+                return {command: "toggle", mappedOp: undefined};
+            if (op === "append")
+                return {command: "append", mappedOp: undefined};
+            if (["add", "sub", "mult", "div"].includes(op))
+                return {command: "math-op", mappedOp: op};
+            return {command: "set", mappedOp: undefined};
+        }
+
+        // engine/ConditionalManager.ts
+        class ConditionInterpreter {
+            variableManager;
+            constructor(variableManager) {
+                this.variableManager = variableManager;
+            }
+            interpretConditional(fragment, dataKey) {
+                const expression = dataKey ? fragment.dataset[dataKey] : fragment.dataset.if || fragment.dataset.elif;
+                if (!expression)
+                    return false;
+                return this.evaluateCondition(expression);
+            }
+            evaluateCondition(expression) {
+                const code = this.translateToJS(expression);
+                try {
+                    return !!new Function("__moiraIncludes", `return (${code});`)(this.includes);
+                } catch (error) {
+                    console.error(`[MOIRA] Failed to evaluate condition: ${expression}`, error);
+                    return false;
+                }
+            }
+            includes(item, list) {
+                if (Array.isArray(list))
+                    return list.includes(item);
+                if (typeof list === "object" && list !== null)
+                    return Object.keys(list).includes(item) || Object.values(list).includes(item);
+                return false;
+            }
+            translateToJS(expression) {
+                const lookup = (name) => this.variableManager.findVariable(name);
+                return expression.replace(/(\$[\w]+(?:\[[^\]]+\])?)\s+in\s+(\$[\w]+(?:\[[^\]]+\])?)/g, "__moiraIncludes($1, $2)").replace(/\band\b/g, "&&").replace(/\bor\b/g, "||").replace(/\bnone\b/g, "null").replace(/==/g, "===").replace(/!=/g, "!==").replace(/\$(\w+)\[([^\]]+)\]/g, (_, name, indexExp) => {
+                    const variable = lookup(name);
+                    if (!variable)
+                        return "undefined";
+                    const index = resolveMathExpression(indexExp, lookup);
+                    const ref = getTargetList(variable, index);
+                    if (!ref.isListElement)
+                        return "undefined";
+                    return indexIsValid(ref.list, ref.index) ? JSON.stringify(ref.target) : "undefined";
+                }).replace(/\$(\w+)/g, (_, name) => {
+                    const variable = lookup(name);
+                    return variable && variable.value !== undefined ? JSON.stringify(variable.value) : "undefined";
+                });
+            }
+        }
+
+        class ConditionalManager extends ConditionInterpreter {
+            constructor(variableManager) {
+                super(variableManager);
+                this.setupListener();
+            }
+            setupListener() {
+                window.addEventListener("moira:variableUpdate", (e) => {
+                    const changedVar = e.detail.name;
+                    document.querySelectorAll("[data-conditional][data-watches]").forEach((container) => {
+                        const watches = container.dataset.watches?.split(",") || [];
+                        if (watches.includes(changedVar)) {
+                            this.solveBlock(container);
+                        }
+                    });
+                });
+            }
+            solveBlock(container) {
+                const ifEl = container.querySelector("[data-if]");
+                const elifs = container.querySelectorAll("[data-elif]");
+                const elseEl = container.querySelector("[data-else]");
+                let satisfied = false;
+                if (ifEl) {
+                    satisfied = this.interpretConditional(ifEl, "if");
+                    ifEl.style.display = satisfied ? "" : "none";
+                }
+                elifs.forEach((elif) => {
+                    if (!satisfied && this.interpretConditional(elif, "elif")) {
+                        elif.style.display = "";
+                        satisfied = true;
+                    } else {
+                        elif.style.display = "none";
+                    }
+                });
+                if (elseEl)
+                    elseEl.style.display = satisfied ? "none" : "";
+            }
+        }
+
+        // engine/macros.ts
+        var STORY_VARIABLE_PAGE_Q = document.querySelector('[data-page-name="variables"]');
+        var STORY_CURRENT_PAGE_Q = document.getElementById("story-current-page");
+        var ALL_STORY_SECTIONS_Q = document.querySelectorAll("[data-page-name]");
+        var STATS_PAGE_Q = document.querySelector('[data-page-name="stats"]');
+        var HEADER_PAGE_Q = document.querySelector('[data-page-name="header"]');
+        var FOOTER_PAGE_Q = document.querySelector('[data-page-name="footer"]');
+        var MENU_PAGE_Q = document.querySelector('[data-page-name="menu"]');
+        var ALL_PAGES_LINKS_Q = document.querySelectorAll(".page-link");
+        var BACKWARD_BUTTON_Q = document.querySelector("#backward-button");
+        var FORWARD_BUTTON_Q = document.querySelector("#forward-button");
+        var DISABLED_LINK_CLASS = "disabled-link";
+        var PAGE_NAME_ATTR = "page-name";
+        var VARIABLE_NAME_ATTR = "variable-name";
+        var FUNCTION_CALL_Q = "[data-function-call]";
+        var APPEND_LINK_Q = ".page-link[data-page-isAppend]";
+        var MOIRA_GAME_STATS_Q = ".moira-game-stats";
+        var MOIRA_MENU_Q = ".moira-game-menu";
+        var STORY_HEADER_Q = "#story-header";
+        var STORY_FOOTER_Q = "#story-footer";
+        var REPLACE_FUNCTION_Q = '[data-function-call="replace"]';
+        var SIDEBAR_ID = "moira-sidebar";
+        function getRuntimeRoots() {
+            const roots = [
+                STORY_CURRENT_PAGE_Q,
+                document.getElementById(SIDEBAR_ID),
+                document.querySelector(STORY_HEADER_Q),
+                document.querySelector(STORY_FOOTER_Q)
+            ];
+            return roots.filter((root) => root !== null);
+        }
+        var HANDLE_SELECTOR = ".moira-resize-handle";
+        var STORAGE_KEY = "moira.sidebar-width";
+        var TOGGLE_SELECTOR = ".moira-sidebar-toggle";
+        var COLLAPSED_CLASS = "collapsed";
+        var COLLAPSED_STORAGE_KEY = "moira.sidebar-collapsed";
+        var SWIPE_THRESHOLD = 80;
+        var PLAYER_SLOT_COUNT = 6;
+
+        // engine/DOMRenderer.ts
+        class DOMRenderer {
+            findPage(pageName) {
+                return document.querySelector(`[data-${PAGE_NAME_ATTR}="${pageName}"]`);
+            }
+            renderPage(pageName) {
+                const storyCurrentPage = STORY_CURRENT_PAGE_Q;
+                const storyTargetPageContent = this.getPageContent(pageName);
+                if (storyCurrentPage && storyTargetPageContent) {
+                    storyCurrentPage.innerHTML = storyTargetPageContent;
+                } else {
+                    console.error(`ERROR: Page not found: ${pageName}`);
+                }
+            }
+            renderPageInCurrentPage(el, pageName) {
+                const targetPage = this.findPage(pageName);
+                if (targetPage) {
+                    el.innerHTML = targetPage.innerHTML;
+                } else {
+                    console.error(`ERROR: Page not found: ${pageName}`);
+                }
+            }
+            getPageContent(pageName) {
+                const targetPage = this.findPage(pageName);
+                return targetPage ? targetPage.innerHTML : null;
+            }
+            disableAllFaultyPageLinks() {
+                const allStorySectionsNames = Array.from(ALL_STORY_SECTIONS_Q).map((section) => {
+                    return section.dataset.pageName;
+                });
+                ALL_PAGES_LINKS_Q.forEach((link) => {
+                    const pageLink = link;
+                    const pageTarget = pageLink.dataset.pageTarget;
+                    if (pageTarget && !allStorySectionsNames.includes(pageTarget)) {
+                        pageLink.classList.add(DISABLED_LINK_CLASS);
+                        pageLink.onclick = (e) => e.preventDefault();
+                    }
+                });
+            }
+            getCurrentPageName() {
+                const currentSection = STORY_VARIABLE_PAGE_Q?.querySelector(`[data-${PAGE_NAME_ATTR}]`);
+                if (!currentSection) {
+                    return null;
+                }
+                return currentSection.dataset.pageName || null;
+            }
+            getAppendContentElements(appendLink) {
+                const root = STORY_CURRENT_PAGE_Q ?? document;
+                if (!root.contains(appendLink))
+                    return [];
+                const elements = [];
+                const collectFollowing = (sibling) => {
+                    let current = sibling;
+                    while (current) {
+                        if (current.matches("a.page-link") || current.querySelector("a.page-link")) {
+                            return true;
+                        }
+                        elements.push(current);
+                        current = current.nextElementSibling;
+                    }
+                    return false;
+                };
+                const container = appendLink.closest("p.page-paragraph") ?? appendLink.parentElement;
+                if (container && container !== appendLink) {
+                    if (!collectFollowing(appendLink.nextElementSibling)) {
+                        collectFollowing(container.nextElementSibling);
+                    }
+                } else {
+                    collectFollowing(appendLink.nextElementSibling);
+                }
+                return elements;
+            }
+            hideAppendLinkContent() {
+                const root = STORY_CURRENT_PAGE_Q;
+                if (!root)
+                    return;
+                root.querySelectorAll(APPEND_LINK_Q).forEach((appendLink) => {
+                    this.getAppendContentElements(appendLink).forEach((element) => {
+                        element.style.display = "none";
+                    });
+                });
+            }
+        }
+
+        // engine/HistoryManager.ts
+        class HistoryManager {
+            backwardStack = [];
+            forwardStack = [];
+            historyStack = [];
+            historyLimit = 10;
+            push(pageName, variableSnapShot) {
+                if (!pageName)
+                    return;
+                this.backwardStack.push({
+                    pageName,
+                    variableSnapShot
+                });
+                if (this.backwardStack.length > this.historyLimit) {
+                    this.backwardStack.shift();
+                }
+                this.historyStack.push(pageName);
+                this.forwardStack = [];
+            }
+            goBack(currentPage, variableSnapShot) {
+                if (this.backwardStack.length === 0) {
+                    console.log("Cannot go backward. History stack is empty.");
+                    return null;
+                }
+                this.forwardStack.push({
+                    pageName: currentPage,
+                    variableSnapShot
+                });
+                this.historyStack.pop();
+                return this.backwardStack.pop() || null;
+            }
+            goForward(currentPage, variableSnapShot) {
+                if (this.forwardStack.length === 0) {
+                    console.log("Cannot go forward. Forward stack is empty.");
+                    return null;
+                }
+                this.backwardStack.push({
+                    pageName: currentPage,
+                    variableSnapShot
+                });
+                return this.forwardStack.pop() || null;
+            }
+            setHistoryBucket(size) {
+                if (!Number.isInteger(size) || size < 1) {
+                    console.error("Error: The history size must be an integer greater than zero.");
+                    return;
+                }
+                this.historyLimit = size;
+            }
+            getHistoryStack() {
+                return this.historyStack;
+            }
+            hasVisited(pageName) {
+                return this.historyStack.includes(pageName);
+            }
+            timesVisited(pageName) {
+                const currencies = this.historyStack.reduce((counter, item) => {
+                    return item === pageName ? counter + 1 : counter;
+                }, 0);
+                return currencies;
+            }
+            lastVisited(pageName) {
+                const index = this.historyStack.findLastIndex((p) => p === pageName);
+                if (index === -1)
+                    return -1;
+                return this.historyStack.length - 1 - index;
+            }
+            historyReset() {
+                this.backwardStack = [];
+                this.forwardStack = [];
+                this.historyStack = [];
+            }
+            get canGoBack() {
+                return this.backwardStack.length > 0;
+            }
+            get canGoForward() {
+                return this.forwardStack.length > 0;
+            }
+            restoreHistoryStack(stack) {
+                this.backwardStack = [];
+                this.forwardStack = [];
+                this.historyStack = stack;
+            }
+        }
+
+        // engine/InputManager.ts
+        class InputManager {
+            variables;
+            constructor(variables) {
+                this.variables = variables;
+            }
+            attachListener() {
+                document.querySelectorAll("input[data-variable-input]").forEach((input) => {
+                    input.addEventListener("input", this.handleInput.bind(this));
+                    input.addEventListener("change", this.handleInput.bind(this));
+                });
+            }
+            handleInput(event) {
+                const verification = this.verifyInputType(event);
+                if (!verification.valid) {
+                    return console.error(`
+                The input type is not compatible with the variable type.
+                Variable type is ${verification.varType}, but was given ${verification.inputValueType}.
+            `);
+                }
+                this.updateVariable(event, verification.inputValueType);
+            }
+            updateVariable(event, inferredType) {
+                const inputElement = event.target.closest("input");
+                if (!inputElement || !inputElement.dataset.variableName)
+                    return;
+                const varName = inputElement.dataset.variableName;
+                const varListIndex = inputElement.dataset.variableListIndex;
+                const rawValue = this.getInputValue(inputElement);
+                const processedValue = this.processesValue(rawValue, inferredType);
+                this.variables.handleVariables(varName, "set", processedValue, inferredType, undefined, varListIndex ?? undefined);
+                this.variables.showVariablesValue();
+            }
+            processesValue(rawValue, type) {
+                switch (type) {
+                    case "number":
+                        const n = Number(rawValue);
+                        return isNaN(n) ? null : n;
+                    case "boolean":
+                        return Boolean(rawValue);
+                    default:
+                        return String(rawValue);
+                }
+            }
+            verifyInputType(event) {
+                const inputElement = event.target.closest("input");
+                if (!inputElement || !inputElement.dataset.variableName) {
+                    return {valid: false};
+                }
+                const variable = this.variables.findVariable(inputElement.dataset.variableName);
+                if (!variable) {
+                    console.error(`Error: Variable ${inputElement.dataset.variableName} does not exist`);
+                    return {valid: false};
+                }
+                let inputValueType;
+                switch (inputElement.type) {
+                    case "checkbox":
+                    case "radio":
+                        inputValueType = "boolean";
+                        break;
+                    case "number":
+                        inputValueType = "number";
+                        break;
+                    default:
+                        inputValueType = "string";
+                }
+                if (variable.type === "list" && inputElement.dataset.variableListIndex !== undefined) {
+                    return {
+                        valid: true,
+                        varType: variable.type,
+                        inputValueType
+                    };
+                }
+                const valid = inputValueType === variable.type || inputValueType === "string" && variable.type === "number";
+                return {
+                    valid,
+                    varType: variable.type,
+                    inputValueType
+                };
+            }
+            getInputValue(input) {
+                if (input.type === "checkbox" || input.type === "radio") {
+                    return input.checked;
+                }
+                return input.value;
+            }
+        }
+
+        // engine/CommandManager.ts
+        class CommandManager {
+            varManager;
+            constructor(varManager) {
+                this.varManager = varManager;
+            }
+            handleVariablesCommands(variableName, variableCommand, variableValue = null, variableType = "string", variableOp, variableListIndex) {
+                let index;
+                variableListIndex ? index = resolveMathExpression(variableListIndex, (name) => this.varManager.findVariable(name)) : index = undefined;
+                switch (variableCommand) {
+                    case "toggle":
+                        this.toggle(variableName, index);
+                        break;
+                    case "math-op":
+                        this.mathOp(variableName, variableValue, variableOp, index);
+                        break;
+                    case "append":
+                        this.append(variableName, variableValue, variableType);
+                        break;
+                    default:
+                        this.set(variableName, variableValue, variableType, index);
+                        break;
+                }
+            }
+            set(variableName, variableValue = null, variableType = "string", index) {
+                const variable = this.varManager.findVariable(variableName);
+                if (!variable) {
+                    if (index !== undefined) {
+                        logListIndexError(variableName, index);
+                        return;
+                    }
+                    this.varManager.createVariable(variableName, variableValue, variableType);
+                    this.varManager.emitUpdate(variableName);
+                    return;
+                }
+                const ref = getTargetList(variable, index);
+                if (index !== undefined && !ref.isListElement) {
+                    logListIndexError(variableName, index);
+                    return;
+                }
+                if (ref.isListElement) {
+                    if (!indexIsValid(ref.list, ref.index)) {
+                        logListIndexError(variableName, ref.index);
+                        return;
+                    }
+                    ref.list[ref.index] = coerceValue(variableValue, variableType, this.varManager);
+                } else {
+                    variable.value = coerceValue(variableValue, variableType, this.varManager);
+                    variable.type = variableType;
+                }
+                this.varManager.emitUpdate(variableName);
+            }
+            mathOp(variableName, variableValue = null, variableOp, index) {
+                const ariCommands = ["sub", "add", "mult", "div"];
+                if (!variableOp || !ariCommands.includes(variableOp)) {
+                    console.warn(`Unrecognized arithmetic operation: ${variableOp}. ignored.`);
+                    return;
+                }
+                const variable = this.varManager.findVariable(variableName);
+                if (variable) {
+                    if (index !== undefined && !Array.isArray(variable.value)) {
+                        logListIndexError(variableName, index);
+                        return;
+                    }
+                    this.arithmeticAction(variable, variableOp, variableValue, index);
+                } else {
+                    if (index !== undefined) {
+                        logListIndexError(variableName, index);
+                        return;
+                    }
+                    this.varManager.createVariable(variableName, variableValue, "number");
+                    this.createdInExecutionWarn(variableName, "math-op");
+                }
+                this.varManager.emitUpdate(variableName);
+            }
+            toggle(variableName, index) {
+                const variable = this.varManager.findVariable(variableName);
+                if (!variable) {
+                    if (index !== undefined) {
+                        logListIndexError(variableName, index);
+                        return;
+                    }
+                    this.varManager.createVariable(variableName, false, "boolean");
+                    this.createdInExecutionWarn(variableName, "toggle");
+                    this.varManager.emitUpdate(variableName);
+                    return;
+                }
+                const ref = getTargetList(variable, index);
+                if (index !== undefined && !ref.isListElement) {
+                    logListIndexError(variable.name, index);
+                    return;
+                }
+                if (ref.isListElement && !indexIsValid(ref.list, ref.index)) {
+                    logListIndexError(variable.name, ref.index);
+                    return;
+                }
+                if (typeof ref.target !== "boolean") {
+                    console.error(`Error: Attempted toggle operation
+                   on variable '${variable.name}', which is not a boolean type.`);
+                    return;
+                }
+                if (ref.isListElement)
+                    ref.list[ref.index] = !ref.target;
+                else
+                    variable.value = !ref.target;
+                this.varManager.emitUpdate(variableName);
+            }
+            arithmeticAction(variable, command, value, index) {
+                const numericValue = Number(value);
+                const ref = getTargetList(variable, index);
+                if (index !== undefined && !ref.isListElement) {
+                    logListIndexError(variable.name, index);
+                    return;
+                }
+                if (ref.isListElement && !indexIsValid(ref.list, ref.index)) {
+                    logListIndexError(variable.name, ref.index);
+                    return;
+                }
+                if (typeof ref.target !== "number") {
+                    console.error(`Error: Attempted mathematical operation
+                   on variable '${variable.name}', which is not a number type.`);
+                    return;
+                }
+                switch (command) {
+                    case "add":
+                        ref.target += numericValue;
+                        break;
+                    case "sub":
+                        ref.target -= numericValue;
+                        break;
+                    case "div":
+                        if (numericValue === 0) {
+                            console.warn("Division by zero avoided.");
+                            return;
+                        }
+                        ref.target /= numericValue;
+                        break;
+                    case "mult":
+                        ref.target *= numericValue;
+                        break;
+                    default:
+                        console.warn(`Unknown operation: ${command}`);
+                        return;
+                }
+                if (ref.isListElement)
+                    ref.list[ref.index] = ref.target;
+                else
+                    variable.value = ref.target;
+                this.varManager.emitUpdate(variable.name);
+            }
+            append(variableName, variableValue, variableType = "string") {
+                const variable = this.varManager.findVariable(variableName);
+                if (!variable) {
+                    this.varManager.createVariable(variableName, variableValue, "list");
+                    this.createdInExecutionWarn(variableName, "append");
+                    this.varManager.emitUpdate(variableName);
+                    return;
+                }
+                const ref = getTargetList(variable);
+                if (!ref.list) {
+                    console.warn(`Append target '${variableName}' is not a list. Ignored.`);
+                    return;
+                }
+                ref.list.push(coerceValue(variableValue, variableType, this.varManager));
+                this.varManager.emitUpdate(variable.name);
+            }
+            createdInExecutionWarn(variableName, command) {
+                let creationReason = "";
+                switch (command) {
+                    case "toggle":
+                        creationReason = `Variable ${variableName} did not exist and was created
+        with the default boolean value(false).`;
+                        break;
+                    case "math-op":
+                        creationReason = `Variable ${variableName} did not exist and was created
+        with the value of the arithmetic command.`;
+                        break;
+                    case "append":
+                        creationReason = `Variable ${variableName} did not exist and was created
+        with the value of append command.`;
+                        break;
+                    default:
+                        break;
+                }
+                console.warn(`
+      ${creationReason}
+      ACTION REQUIRED: Consider declaring it first in page "@variables
+      with set command.
+    `);
+            }
+        }
+
+        // engine/VariablesManager.ts
+        class VariablesManager {
+            variables = [];
+            temporaries = new Map;
+            isRegistering = false;
+            suppressUpdates = false;
+            commandManager = new CommandManager(this);
+            registerAllVariables() {
+                if (!STORY_VARIABLE_PAGE_Q) {
+                    console.warn("Page 'variables' not found in DOM.");
+                    return;
+                }
+                this.isRegistering = true;
+                try {
+                    Array.from(STORY_VARIABLE_PAGE_Q.children).forEach((c) => {
+                        const child = c;
+                        const {
+                            variableName,
+                            variableCommand,
+                            variableValue,
+                            variableType,
+                            variableOp,
+                            variableListIndex
+                        } = child.dataset;
+                        if (!variableName || !variableCommand)
+                            return;
+                        this.handleVariables(variableName, variableCommand, variableValue ?? null, variableType, variableOp, variableListIndex);
+                    });
+                } finally {
+                    this.isRegistering = false;
+                }
+            }
+            updateVariables() {
+                if (!STORY_CURRENT_PAGE_Q)
+                    return;
+                this.executeCommands(STORY_CURRENT_PAGE_Q);
+            }
+            executeCommands(scope) {
+                const commandSpans = scope.querySelectorAll("span[data-variable-command]");
+                commandSpans.forEach((span) => {
+                    if (span.parentElement?.closest("[data-for-loop], [data-while-loop]")) {
+                        return;
+                    }
+                    if (this.isInsideHiddenConditional(span))
+                        return;
+                    const {
+                        variableName,
+                        variableCommand,
+                        variableValue,
+                        variableType,
+                        variableOp,
+                        variableListIndex
+                    } = span.dataset;
+                    if (!variableName || !variableCommand)
+                        return;
+                    this.handleVariables(variableName, variableCommand, variableValue ?? null, variableType, variableOp, variableListIndex);
+                    this.emitUpdate(variableName);
+                });
+            }
+            handleVariables(variableName, variableCommand, variableValue = null, variableType = "string", variableOp, variableListIndex) {
+                this.commandManager.handleVariablesCommands(variableName, variableCommand, variableValue, variableType, variableOp, variableListIndex);
+            }
+            createVariable(varName, varValue, varType) {
+                let processedValue = null;
+                processedValue = coerceValue(varValue, varType, this);
+                const newVariable = {
+                    name: varName,
+                    value: processedValue,
+                    type: varType
+                };
+                this.variables.push(newVariable);
+            }
+            findVariable(variableName) {
+                if (this.temporaries.has(variableName)) {
+                    return {
+                        name: variableName,
+                        value: this.temporaries.get(variableName),
+                        type: typeof this.temporaries.get(variableName)
+                    };
+                }
+                const foundVariable = this.variables.find((variable) => variable.name === variableName);
+                return foundVariable || null;
+            }
+            setTemporary(name, value) {
+                this.temporaries.set(name, value);
+            }
+            withTemporary(name, value, callback) {
+                const hadTemporary = this.temporaries.has(name);
+                const previousValue = this.temporaries.get(name);
+                this.temporaries.set(name, value);
+                try {
+                    return callback();
+                } finally {
+                    if (hadTemporary) {
+                        this.temporaries.set(name, previousValue);
+                    } else {
+                        this.temporaries.delete(name);
+                    }
+                }
+            }
+            clearTemporaries() {
+                this.temporaries.clear();
+            }
+            withSuppressedUpdates(callback) {
+                const previous = this.suppressUpdates;
+                this.suppressUpdates = true;
+                try {
+                    return callback();
+                } finally {
+                    this.suppressUpdates = previous;
+                }
+            }
+            variableExist(variableName) {
+                return this.variables.some((variable) => variable.name === variableName);
+            }
+            isInactiveLoopItem(element, variableName) {
+                if (this.temporaries.has(variableName))
+                    return false;
+                let loop = element.parentElement?.closest("[data-for-loop]") ?? null;
+                while (loop) {
+                    if (loop.dataset.forItem === variableName)
+                        return true;
+                    loop = loop.parentElement?.closest("[data-for-loop]") ?? null;
+                }
+                return false;
+            }
+            showVariablesValue(scope) {
+                const root = scope ?? STORY_CURRENT_PAGE_Q;
+                const variablesInScope = root?.querySelectorAll(`span[data-${VARIABLE_NAME_ATTR}]`);
+                if (!variablesInScope)
+                    return;
+                variablesInScope.forEach((variableElement) => {
+                    const varName = variableElement.dataset.variableName;
+                    const varListIndex = variableElement.dataset.variableListIndex;
+                    if (!varName)
+                        return;
+                    if (variableElement.dataset.variableCommand)
+                        return;
+                    if (this.isInactiveLoopItem(variableElement, varName))
+                        return;
+                    const foundVariable = this.findVariable(varName);
+                    if (!foundVariable) {
+                        console.error(`
+                    RUNTIME ERROR: Undefined Variable Reference.
+                    The display variable '${varName}' was referenced in the current page
+                    but has not been defined or initialized.
+                    ACTION REQUIRED: Please ensure '${varName}' is declared in the '@variables' page.
+                `);
+                        variableElement.innerHTML = `[VAR_ERROR: ${varName}]`;
+                        return;
+                    }
+                    if (varListIndex && foundVariable.type === "list") {
+                        const index = resolveMathExpression(varListIndex, (varName2) => this.findVariable(varName2));
+                        const list = foundVariable.value;
+                        variableElement.innerHTML = index >= 0 && index < list.length ? String(list[index]) : `[MOIRA] [INDEX_ERROR: {${varName}[${index}]]`;
+                    } else {
+                        variableElement.innerHTML = String(foundVariable.value);
+                    }
+                });
+            }
+            getSnapShot() {
+                return JSON.parse(JSON.stringify(this.variables));
+            }
+            restoreSnapShot(snapshot) {
+                this.variables = snapshot;
+            }
+            setVariable(varName, processedValue) {
+                const variable = this.findVariable(varName);
+                if (variable) {
+                    variable.value = processedValue;
+                } else {
+                    console.error(`RUNTIME ERROR: Failed to set variable 
+                '${varName}'. It was not found in the VariablesManager.`);
+                }
+            }
+            isInsideHiddenConditional(element) {
+                let parent = element.parentElement;
+                while (parent && parent !== STORY_CURRENT_PAGE_Q) {
+                    const hasConditionalAttr = parent.hasAttribute("data-if") || parent.hasAttribute("data-elif") || parent.hasAttribute("data-else") || parent.hasAttribute("data-while-condition");
+                    if (hasConditionalAttr) {
+                        if (parent.style.display === "none") {
+                            return true;
+                        }
+                    }
+                    parent = parent.parentElement;
+                }
+                return false;
+            }
+            emitUpdate(varName) {
+                if (this.isRegistering || this.suppressUpdates)
+                    return;
+                const event = new CustomEvent("moira:variableUpdate", {
+                    detail: {
+                        name: varName,
+                        value: this.findVariable(varName)?.value
+                    }
+                });
+                window.dispatchEvent(event);
+            }
+            variablesReset() {
+                this.temporaries.clear();
+                this.variables = [];
+            }
+        }
+
+        // engine/FunctionManager.ts
+        var warnedSounds = new Set;
+
+        class FunctionManager {
+            variables;
+            constructor(variables) {
+                this.variables = variables;
+                this.installBuiltIns();
+            }
+            installBuiltIns() {
+                const moiraWindow = window;
+                if (typeof moiraWindow.playSound === "function")
+                    return;
+                moiraWindow.playSound = (name, volume = 1) => {
+                    const soundName = String(name ?? "");
+                    const normalizedVolume = Number(volume);
+                    const audio = Array.from(document.querySelectorAll("[data-sound-name], [data-sound]")).find((element) => element.dataset.soundName === soundName || element.dataset.sound === soundName);
+                    if (!audio || typeof audio.play !== "function") {
+                        if (!warnedSounds.has(soundName)) {
+                            warnedSounds.add(soundName);
+                            console.warn(`[MOIRA] playSound: no audio element found for "${soundName}". ` + 'Add <audio data-sound-name="name"> or override window.playSound.');
+                        }
+                        window.dispatchEvent(new CustomEvent("moira:playSoundUnresolved", {
+                            detail: {name: soundName, volume: normalizedVolume}
+                        }));
+                        return;
+                    }
+                    if (Number.isFinite(normalizedVolume)) {
+                        audio.volume = Math.min(1, Math.max(0, normalizedVolume));
+                    }
+                    try {
+                        audio.play().catch((error) => {
+                            console.warn(`[MOIRA] playSound: could not play "${soundName}".`, error);
+                        });
+                    } catch (error) {
+                        console.warn(`[MOIRA] playSound: could not play "${soundName}".`, error);
+                    }
+                };
+            }
+            findFunctions() {
+                const currentPage = STORY_CURRENT_PAGE_Q;
+                if (!currentPage)
+                    return null;
+                const functions = currentPage.querySelectorAll(FUNCTION_CALL_Q);
+                return functions.length > 0 ? functions : null;
+            }
+            handleFunction(element) {
+                const fnName = element.dataset.functionCall;
+                if (!fnName) {
+                    console.error(`Error: function ${fnName} does not exist.`);
+                    return;
+                }
+                const targetFn = window[fnName];
+                if (typeof targetFn !== "function") {
+                    console.error(`Error: function ${fnName} was not defined.`);
+                    return;
+                }
+                const args = [];
+                let i = 0;
+                while (element.dataset[`functionArg${i}`] !== undefined) {
+                    let rawValue = element.dataset[`functionArg${i}`];
+                    let value = rawValue;
+                    if (value === "true")
+                        value = true;
+                    else if (value === "false")
+                        value = false;
+                    else if (rawValue !== "" && !isNaN(Number(value)))
+                        value = Number(value);
+                    else if (this.variables.variableExist(rawValue)) {
+                        const variable = this.variables.findVariable(rawValue);
+                        value = variable ? variable.value : rawValue;
+                    }
+                    args.push(value);
+                    i++;
+                }
+                if (args.length < targetFn.length) {
+                    console.error(`Error: function ${fnName} expects ${targetFn.length} arguments, but ${args.length} were given.`);
+                    return;
+                }
+                try {
+                    targetFn(...args);
+                } catch (error) {
+                    console.error(`Error: Failed to execute "${fnName}":`, error);
+                }
+            }
+            callFunction(name, rawArgs) {
+                const targetFn = window[name];
+                if (typeof targetFn !== "function") {
+                    console.error(`Error: function ${name} was not defined.`);
+                    return;
+                }
+                const args = rawArgs.map((raw) => this.coerceArg(raw));
+                if (args.length < targetFn.length) {
+                    console.error(`Error: function ${name} expects ${targetFn.length} arguments, but ${args.length} were given.`);
+                    return;
+                }
+                try {
+                    targetFn(...args);
+                } catch (error) {
+                    console.error(`Error: Failed to execute "${name}":`, error);
+                }
+            }
+            coerceArg(rawValue) {
+                let value = rawValue;
+                if (value === "true")
+                    return true;
+                if (value === "false")
+                    return false;
+                if (rawValue !== "" && !isNaN(Number(value)))
+                    return Number(value);
+                const variable = this.variables.variableExist(rawValue) ? this.variables.findVariable(rawValue) : null;
+                return variable ? variable.value : rawValue;
+            }
+        }
+
+        // engine/Loops.ts
+        var LOOP_SELECTOR = "[data-for-loop], [data-while-loop]";
+        function normalizeLoopVariable(name) {
+            return name.startsWith("$") ? name.slice(1) : name;
+        }
+        function numericRange(value) {
+            if (typeof value !== "number" || !Number.isFinite(value) || !Number.isInteger(value) || value < 0) {
+                return null;
+            }
+            return Array.from({length: value}, (_, index) => index + 1);
+        }
+        function getTopLevelLoops(root, selector) {
+            return Array.from(root.querySelectorAll(selector)).filter((el) => !el.parentElement?.closest(LOOP_SELECTOR));
+        }
+        function cloneTemplate(templates) {
+            const fragment = document.createElement("div");
+            templates.forEach((node) => {
+                fragment.appendChild(node.cloneNode(true));
+            });
+            return fragment;
+        }
+        function findOutermostLoop(el) {
+            let outermost = el;
+            let ancestor = el.parentElement?.closest(LOOP_SELECTOR) ?? null;
+            while (ancestor) {
+                outermost = ancestor;
+                ancestor = ancestor.parentElement?.closest(LOOP_SELECTOR) ?? null;
+            }
+            return outermost;
+        }
+
+        class WhileLoopManager extends ConditionInterpreter {
+            loopTemplates = new Map;
+            fragmentPreparer = null;
+            fragmentRenderer = null;
+            constructor(variableManager) {
+                super(variableManager);
+            }
+            setFragmentPreparer(preparer) {
+                this.fragmentPreparer = preparer;
+            }
+            setFragmentRenderer(renderer) {
+                this.fragmentRenderer = renderer;
+            }
+            handleLoop(el) {
+                if (!this.loopTemplates.has(el)) {
+                    this.loopTemplates.set(el, Array.from(el.childNodes));
+                }
+                const templates = this.loopTemplates.get(el);
+                el.innerHTML = "";
+                let iterations = 0;
+                const MAX_SAFE = 100;
+                while (this.interpretConditional(el, "whileCondition") && iterations < MAX_SAFE) {
+                    const iterationFragment = cloneTemplate(templates);
+                    if (this.shouldBreak(iterationFragment)) {
+                        break;
+                    }
+                    this.prepareFragment(iterationFragment);
+                    while (iterationFragment.firstChild) {
+                        el.appendChild(iterationFragment.firstChild);
+                    }
+                    iterations++;
+                }
+            }
+            handleWhileRoot(root) {
+                getTopLevelLoops(root, "[data-while-loop]").forEach((el) => {
+                    this.handleLoop(el);
+                });
+            }
+            prepareFragment(fragment) {
+                this.fragmentPreparer?.(fragment);
+                this.variableManager.showVariablesValue(fragment);
+                this.fragmentRenderer?.(fragment);
+            }
+            shouldBreak(fragment) {
+                const breakElement = Array.from(fragment.querySelectorAll("[data-break]")).find((el) => !el.closest(LOOP_SELECTOR));
+                if (!breakElement)
+                    return false;
+                return this.breakIsActive(breakElement);
+            }
+            breakIsActive(breakElement) {
+                let branch = breakElement.parentElement?.closest("[data-if], [data-elif], [data-else]");
+                while (branch) {
+                    if (!this.branchIsActive(branch))
+                        return false;
+                    branch = branch.parentElement?.closest("[data-if], [data-elif], [data-else]");
+                }
+                return true;
+            }
+            branchIsActive(branch) {
+                if (branch.hasAttribute("data-if") || branch.hasAttribute("data-elif")) {
+                    return this.interpretConditional(branch);
+                }
+                const container = branch.closest("[data-conditional]");
+                if (!container)
+                    return true;
+                const ifEl = container.querySelector("[data-if]");
+                if (ifEl && this.interpretConditional(ifEl, "if"))
+                    return false;
+                const elifs = container.querySelectorAll("[data-elif]");
+                for (const elif of elifs) {
+                    if (this.interpretConditional(elif, "elif"))
+                        return false;
+                }
+                return true;
+            }
+        }
+
+        class ForLoopManager extends ConditionInterpreter {
+            loopTemplates = new Map;
+            fragmentPreparer = null;
+            fragmentRenderer = null;
+            constructor(variableManager) {
+                super(variableManager);
+            }
+            setFragmentPreparer(preparer) {
+                this.fragmentPreparer = preparer;
+            }
+            setFragmentRenderer(renderer) {
+                this.fragmentRenderer = renderer;
+            }
+            handleFor(el) {
+                const rawItemKey = el.dataset.forItem;
+                const rawIterableKey = el.dataset.forIterable;
+                if (!rawItemKey || !rawIterableKey)
+                    return;
+                const itemKey = normalizeLoopVariable(rawItemKey);
+                const iterableKey = normalizeLoopVariable(rawIterableKey);
+                const iterableVariable = this.variableManager.findVariable(iterableKey);
+                const list = Array.isArray(iterableVariable?.value) ? iterableVariable.value : numericRange(iterableVariable ? iterableVariable.value : Number(iterableKey));
+                if (!list)
+                    return;
+                if (!this.loopTemplates.has(el)) {
+                    this.loopTemplates.set(el, Array.from(el.childNodes));
+                }
+                const templates = this.loopTemplates.get(el);
+                el.innerHTML = "";
+                for (const value of list) {
+                    let shouldBreak = false;
+                    this.variableManager.withTemporary(itemKey, value, () => {
+                        const iterationFragment = cloneTemplate(templates);
+                        if (this.shouldBreak(iterationFragment)) {
+                            shouldBreak = true;
+                            return;
+                        }
+                        this.prepareFragment(iterationFragment);
+                        while (iterationFragment.firstChild) {
+                            el.appendChild(iterationFragment.firstChild);
+                        }
+                    });
+                    if (shouldBreak)
+                        break;
+                }
+            }
+            handleForRoot(root) {
+                getTopLevelLoops(root, "[data-for-loop]").forEach((el) => {
+                    this.handleFor(el);
+                });
+            }
+            prepareFragment(fragment) {
+                this.fragmentPreparer?.(fragment);
+                this.variableManager.showVariablesValue(fragment);
+                this.fragmentRenderer?.(fragment);
+            }
+            shouldBreak(fragment) {
+                const breakElement = Array.from(fragment.querySelectorAll("[data-break]")).find((el) => !el.closest(LOOP_SELECTOR));
+                if (!breakElement)
+                    return false;
+                return this.breakIsActive(breakElement);
+            }
+            breakIsActive(breakElement) {
+                let branch = breakElement.parentElement?.closest("[data-if], [data-elif], [data-else]");
+                while (branch) {
+                    if (!this.branchIsActive(branch))
+                        return false;
+                    branch = branch.parentElement?.closest("[data-if], [data-elif], [data-else]");
+                }
+                return true;
+            }
+            branchIsActive(branch) {
+                if (branch.hasAttribute("data-if") || branch.hasAttribute("data-elif")) {
+                    return this.interpretConditional(branch);
+                }
+                const container = branch.closest("[data-conditional]");
+                if (!container)
+                    return true;
+                const ifEl = container.querySelector("[data-if]");
+                if (ifEl && this.interpretConditional(ifEl, "if"))
+                    return false;
+                const elifs = container.querySelectorAll("[data-elif]");
+                for (const elif of elifs) {
+                    if (this.interpretConditional(elif, "elif"))
+                        return false;
+                }
+                return true;
+            }
+        }
+
+        // engine/PageManager.ts
+        class PageManager {
+            TAG_FUNC = [
+                {tagName: "noReturn", func: () => this.noReturn()},
+                {tagName: "noAdvance", func: () => this.noAdvance()},
+                {tagName: "noUi", func: () => this.noUi()},
+                {tagName: "storySave", func: () => this.storySave()}
+            ];
+            setupSpecialTags(page) {
+                const pageSpecialTags = page.dataset.especialTags;
+                if (!pageSpecialTags)
+                    return;
+                const tags = pageSpecialTags.split(",").map((t) => t.trim());
+                for (const action of this.TAG_FUNC) {
+                    if (tags.includes(action.tagName)) {
+                        action.func();
+                    }
+                }
+            }
+            noReturn() {
+                window.dispatchEvent(new CustomEvent("moira:lockBack"));
+            }
+            noAdvance() {
+                window.dispatchEvent(new CustomEvent("moira:lockForward"));
+            }
+            noNav() {
+                this.noAdvance();
+                this.noReturn();
+            }
+            noUi() {
+                window.dispatchEvent(new CustomEvent("moira:noUi"));
+            }
+            storySave() {
+                window.dispatchEvent(new CustomEvent("moira:storySave"));
+            }
+        }
+
+        // engine/SaveManager.ts
+        class SaveManager {
+            getSaveKey(slot) {
+                return `moira_save_slot_${slot}`;
+            }
+            saveGame(pageName, variablesSnapshot, historyStack, slot = 1) {
+                const data = {
+                    pageName,
+                    variables: variablesSnapshot,
+                    historyStack,
+                    date: new Date().toISOString()
+                };
+                if (slot > PLAYER_SLOT_COUNT) {
+                    console.error("Failed to save to LocalStorage. The save slot is invalid.");
+                }
+                try {
+                    localStorage.setItem(this.getSaveKey(slot), JSON.stringify(data));
+                } catch (e) {
+                    console.error("Failed to save to LocalStorage. The storage limit may have been reached.");
+                }
+            }
+            loadGame(slot = 1) {
+                const savedRaw = localStorage.getItem(this.getSaveKey(slot));
+                if (slot > PLAYER_SLOT_COUNT) {
+                    console.error("Failed to load from LocalStorage. The save slot is invalid.");
+                }
+                if (!savedRaw)
+                    return null;
+                try {
+                    return JSON.parse(savedRaw);
+                } catch (e) {
+                    console.error("Error while processing save (JSON is corrupted).");
+                    return null;
+                }
+            }
+            hasSave(slot = 1) {
+                return localStorage.getItem(this.getSaveKey(slot)) !== null;
+            }
+            deleteSave(slot) {
+                localStorage.removeItem(this.getSaveKey(slot));
+            }
+            exportSaveToFile(slot = 1) {
+                const saveData = this.loadGame(slot);
+                if (!saveData) {
+                    console.error("No save found to export in this slot");
+                    return;
+                }
+                const jsonString = JSON.stringify(saveData, null, 2);
+                const blob = new Blob([jsonString], {type: "application/json"});
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `moira_save_${new Date().getTime()}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }
+            importSaveFromFile(file, slot = 1) {
+                return new Promise((resolve, reject) => {
+                    if (slot > PLAYER_SLOT_COUNT) {
+                        console.error("Failed to import to LocalStorage. The save slot is invalid.");
+                    }
+                    const reader = new FileReader;
+                    reader.onload = (event) => {
+                        try {
+                            const content = event.target?.result;
+                            const data = JSON.parse(content);
+                            if (data.pageName && data.variables) {
+                                this.saveGame(data.pageName, data.variables, data.historyStack, slot);
+                                resolve();
+                            } else {
+                                throw new Error("Invalid file type");
+                            }
+                        } catch (e) {
+                            console.error("Error while importing save:", e);
+                            reject(e);
+                        }
+                    };
+                    reader.onerror = () => reject(new Error("Error reading file."));
+                    reader.readAsText(file);
+                });
+            }
+        }
+
+        // engine/SidebarResize.ts
+        var MIN_WIDTH = 192;
+        var MAX_WIDTH = 280;
+        function clampWidth(width) {
+            return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
+        }
+
+        class SidebarResizeManager {
+            sidebar;
+            handle;
+            toggle;
+            main = null;
+            constructor() {
+                this.sidebar = document.getElementById(SIDEBAR_ID);
+                this.handle = document.querySelector(HANDLE_SELECTOR);
+                this.toggle = document.querySelector(TOGGLE_SELECTOR);
+                this.main = document.querySelector("main");
+                if (!this.sidebar || !this.handle)
+                    return;
+                this.restoreSavedWidth();
+                this.restoreSidebarState();
+                this.handle.addEventListener("pointerdown", (e) => this.onPointerDown(e));
+                this.sidebar.addEventListener("pointerdown", (e) => this.onSwipeStart(e));
+                this.main?.addEventListener("pointerdown", (e) => this.onEdgeSwipeStart(e));
+                if (this.toggle) {
+                    this.toggle.addEventListener("click", (e) => this.onButtonClick(e));
+                }
+            }
+            onPointerDown(event) {
+                event.preventDefault();
+                const startX = event.clientX;
+                const startWidth = this.sidebar.getBoundingClientRect().width;
+                const handle = this.handle;
+                handle.setPointerCapture(event.pointerId);
+                handle.classList.add("dragging");
+                document.body.style.userSelect = "none";
+                const onMove = (ev) => {
+                    const newWidth = clampWidth(startWidth + ev.clientX - startX);
+                    this.sidebar.style.width = `${newWidth}px`;
+                };
+                const onUp = () => {
+                    handle.removeEventListener("pointermove", onMove);
+                    handle.removeEventListener("pointerup", onUp);
+                    handle.classList.remove("dragging");
+                    document.body.style.userSelect = "";
+                    this.persistWidth();
+                };
+                handle.addEventListener("pointermove", onMove);
+                handle.addEventListener("pointerup", onUp);
+            }
+            persistWidth() {
+                const width = this.sidebar.getBoundingClientRect().width;
+                localStorage.setItem(STORAGE_KEY, String(width));
+            }
+            restoreSavedWidth() {
+                const saved = Number(localStorage.getItem(STORAGE_KEY));
+                if (!Number.isFinite(saved) || saved <= 0)
+                    return;
+                this.sidebar.style.width = `${clampWidth(saved)}px`;
+            }
+            persistSidebarState() {
+                const state = this.sidebar.classList.contains(COLLAPSED_CLASS);
+                !state ? localStorage.setItem(COLLAPSED_STORAGE_KEY, String("")) : localStorage.setItem(COLLAPSED_STORAGE_KEY, String(COLLAPSED_CLASS));
+            }
+            restoreSidebarState() {
+                const saved = String(localStorage.getItem(COLLAPSED_STORAGE_KEY));
+                if (saved.length <= 0)
+                    return;
+                this.sidebar.classList.add(saved);
+            }
+            onButtonClick(event) {
+                event.preventDefault();
+                this.sidebar?.classList.toggle(COLLAPSED_CLASS);
+                this.toggle?.classList.toggle(COLLAPSED_CLASS);
+                this.persistSidebarState();
+            }
+            isMobile() {
+                return window.matchMedia("(max-width: 768px)").matches;
+            }
+            onSwipeStart(event) {
+                if (!this.isMobile())
+                    return;
+                const target = event.target;
+                if (target?.closest("button, a, input, select, label"))
+                    return;
+                const startX = event.clientX;
+                const sidebar = this.sidebar;
+                sidebar.setPointerCapture(event.pointerId);
+                sidebar.style.transition = "none";
+                const onMove = (ev) => {
+                    const deltaX = ev.clientX - startX;
+                    const clamped = Math.min(0, Math.max(-sidebar.offsetWidth, deltaX));
+                    sidebar.style.transform = `translateX(${clamped}px)`;
+                };
+                const onUp = (ev) => {
+                    sidebar.removeEventListener("pointermove", onMove);
+                    sidebar.removeEventListener("pointerup", onUp);
+                    sidebar.style.transition = "";
+                    const deltaX = ev.clientX - startX;
+                    if (deltaX < -SWIPE_THRESHOLD) {
+                        this.close();
+                    } else {
+                        sidebar.style.transform = "";
+                    }
+                };
+                sidebar.addEventListener("pointermove", onMove);
+                sidebar.addEventListener("pointerup", onUp);
+            }
+            onEdgeSwipeStart(event) {
+                if (!this.isMobile())
+                    return;
+                const sidebar = this.sidebar;
+                const main = this.main;
+                if (!sidebar || !main)
+                    return;
+                if (!sidebar.classList.contains(COLLAPSED_CLASS))
+                    return;
+                const EDGE_ZONE = 25;
+                if (event.clientX > EDGE_ZONE)
+                    return;
+                const startX = event.clientX;
+                const sidebarWidth = sidebar.offsetWidth;
+                sidebar.style.transition = "none";
+                const onMove = (ev) => {
+                    const deltaX = ev.clientX - startX;
+                    const pct = Math.min(1, Math.max(0, deltaX / sidebarWidth));
+                    sidebar.style.transform = `translateX(calc(-100% + ${pct * 100}%))`;
+                };
+                const onUp = (ev) => {
+                    main.removeEventListener("pointermove", onMove);
+                    main.removeEventListener("pointerup", onUp);
+                    sidebar.style.transition = "";
+                    const deltaX = ev.clientX - startX;
+                    if (deltaX > SWIPE_THRESHOLD) {
+                        this.open();
+                    } else {
+                        sidebar.style.transform = "";
+                    }
+                };
+                main.addEventListener("pointermove", onMove);
+                main.addEventListener("pointerup", onUp);
+            }
+            close() {
+                const sidebar = this.sidebar;
+                if (!sidebar)
+                    return;
+                sidebar.style.transform = "";
+                sidebar.classList.add(COLLAPSED_CLASS);
+                this.toggle?.classList.add(COLLAPSED_CLASS);
+                this.persistSidebarState();
+            }
+            open() {
+                const sidebar = this.sidebar;
+                if (!sidebar)
+                    return;
+                sidebar.style.transform = "";
+                sidebar.classList.remove(COLLAPSED_CLASS);
+                this.toggle?.classList.remove(COLLAPSED_CLASS);
+                this.persistSidebarState();
+            }
+        }
+
+        // engine/MoiraEngine.ts
+        class MoiraEngine {
+            currentPage = "start";
+            variablesManager;
+            historyManager;
+            domRenderer;
+            inputManager;
+            conditionalManager;
+            functionManager;
+            pageManager;
+            saveManager;
+            sidebarResizeManager;
+            whileLoopManager;
+            forLoopManager;
+            canGoBackward = true;
+            canGoForward = true;
+            isRestating = false;
+            isRenderingLoops = false;
+            el = [];
+            constructor() {
+                this.variablesManager = new VariablesManager;
+                this.historyManager = new HistoryManager;
+                this.domRenderer = new DOMRenderer;
+                this.pageManager = new PageManager;
+                this.saveManager = new SaveManager;
+                this.sidebarResizeManager = new SidebarResizeManager;
+                this.inputManager = new InputManager(this.variablesManager);
+                this.conditionalManager = new ConditionalManager(this.variablesManager);
+                this.functionManager = new FunctionManager(this.variablesManager);
+                this.whileLoopManager = new WhileLoopManager(this.variablesManager);
+                this.forLoopManager = new ForLoopManager(this.variablesManager);
+                const fragmentPreparer = (fragment) => this.prepareLoopFragment(fragment);
+                const fragmentRenderer = (fragment) => this.renderNestedLoops(fragment);
+                this.whileLoopManager.setFragmentPreparer(fragmentPreparer);
+                this.forLoopManager.setFragmentPreparer(fragmentPreparer);
+                this.whileLoopManager.setFragmentRenderer(fragmentRenderer);
+                this.forLoopManager.setFragmentRenderer(fragmentRenderer);
+                window.addEventListener("moira:lockBack", () => this.lockBackward());
+                window.addEventListener("moira:lockForward", () => this.lockForward());
+                window.addEventListener("moira:storySave", () => this.storySave());
+                window.addEventListener("moira:variableUpdate", () => this.updateEspecialPageVariables(this.el));
+                window.addEventListener("moira:variableUpdate", (e) => {
+                    if (e.detail?.name)
+                        this.handleLoopVariableUpdate(e.detail.name);
+                });
+                document.addEventListener("click", (e) => {
+                    const link = e.target.closest("a.page-link[data-commands]");
+                    if (!link)
+                        return;
+                    const commands = JSON.parse(link.dataset.commands ?? "[]");
+                    for (const cmd of commands) {
+                        if (cmd.type === "variable") {
+                            const {command, mappedOp} = commandForOp(cmd.op);
+                            const type = typeof cmd.val === "number" ? "number" : typeof cmd.val === "boolean" ? "boolean" : Array.isArray(cmd.val) ? "list" : "string";
+                            this.variablesManager.handleVariables(cmd.name, command, cmd.val, type, mappedOp);
+                        } else if (cmd.type === "function") {
+                            this.functionManager.callFunction(cmd.name, cmd.args);
+                        } else if (cmd.type === "systemCommand") {
+                            this.handleSystemCommand(cmd);
+                        }
+                    }
+                }, true);
+                this.init();
+            }
+            init() {
+                this.variablesManager.registerAllVariables();
+                this.domRenderer.renderPage(this.currentPage);
+                const currentPageEl = STORY_CURRENT_PAGE_Q;
+                if (currentPageEl)
+                    this.pageManager.setupSpecialTags(currentPageEl);
+                const allConditionals = document.querySelectorAll("[data-conditional]");
+                allConditionals.forEach((block) => this.conditionalManager.solveBlock(block));
+                const functions = this.functionManager.findFunctions();
+                if (functions) {
+                    functions.forEach((fn) => this.functionManager.handleFunction(fn));
+                }
+                this.inputManager.attachListener();
+                this.variablesManager.showVariablesValue();
+                this.domRenderer.disableAllFaultyPageLinks();
+                this.domRenderer.hideAppendLinkContent();
+                this.setupNavigationButtons();
+                this.addPageContentToDocumentIfExist(STATS_PAGE_Q, MOIRA_GAME_STATS_Q, "stats", true);
+                this.addPageContentToDocumentIfExist(MENU_PAGE_Q, MOIRA_MENU_Q, "menu");
+                this.addPageContentToDocumentIfExist(HEADER_PAGE_Q, STORY_HEADER_Q, "header", true);
+                this.addPageContentToDocumentIfExist(FOOTER_PAGE_Q, STORY_FOOTER_Q, "footer", true);
+                this.initializeLoops();
+                this.setupLiveReload();
+                this.updateNavigationButtons();
+            }
+            updateEspecialPageVariables(el) {
+                if (!el)
+                    return;
+                el.forEach((e) => {
+                    this.variablesManager.showVariablesValue(e);
+                });
+            }
+            initializeLoops() {
+                if (this.isRenderingLoops)
+                    return;
+                this.isRenderingLoops = true;
+                try {
+                    getRuntimeRoots().forEach((root) => this.renderLoops(root));
+                } finally {
+                    this.isRenderingLoops = false;
+                }
+            }
+            renderLoops(root) {
+                this.forLoopManager.handleForRoot(root);
+                this.whileLoopManager.handleWhileRoot(root);
+            }
+            prepareLoopFragment(fragment) {
+                fragment.querySelectorAll("[data-conditional]").forEach((block) => this.conditionalManager.solveBlock(block));
+                this.variablesManager.withSuppressedUpdates(() => {
+                    this.variablesManager.executeCommands(fragment);
+                });
+            }
+            renderNestedLoops(fragment) {
+                this.renderLoops(fragment);
+            }
+            handleLoopVariableUpdate(changedVar) {
+                if (this.isRenderingLoops)
+                    return;
+                const loops = new Set;
+                getRuntimeRoots().forEach((root) => {
+                    root.querySelectorAll("[data-for-loop], [data-while-loop]").forEach((loop) => {
+                        if (this.loopWatchesVariable(loop, changedVar)) {
+                            loops.add(findOutermostLoop(loop));
+                        }
+                    });
+                });
+                this.isRenderingLoops = true;
+                try {
+                    loops.forEach((loop) => {
+                        if (loop.hasAttribute("data-for-loop")) {
+                            this.forLoopManager.handleFor(loop);
+                        } else {
+                            this.whileLoopManager.handleLoop(loop);
+                        }
+                    });
+                } finally {
+                    this.isRenderingLoops = false;
+                }
+            }
+            loopWatchesVariable(loop, changedVar) {
+                if (loop.hasAttribute("data-for-loop")) {
+                    return normalizeLoopVariable(loop.dataset.forIterable ?? "") === normalizeLoopVariable(changedVar);
+                }
+                const watches = loop.dataset.watches?.split(",") || [];
+                return watches.some((watch) => normalizeLoopVariable(watch.trim()) === changedVar);
+            }
+            addPageContentToDocumentIfExist(originHtmlEl, destinyHtmlElQ, pageName, isUpdatable = false) {
+                if (!originHtmlEl)
+                    return;
+                const pageContent = originHtmlEl.innerHTML;
+                const destinyHtmlEl = document.querySelector(destinyHtmlElQ);
+                if (!destinyHtmlEl)
+                    return console.warn(`[MOIRA] Game ${pageName} display not found in the document.`);
+                destinyHtmlEl.innerHTML = pageContent;
+                if (isUpdatable) {
+                    if (!this.el.includes(destinyHtmlEl))
+                        this.el.push(destinyHtmlEl);
+                    this.updateEspecialPageVariables(this.el);
+                }
+            }
+            updateNavigationButtons() {
+                if (BACKWARD_BUTTON_Q)
+                    BACKWARD_BUTTON_Q.disabled = !this.canGoBackward || !this.historyManager.canGoBack;
+                if (FORWARD_BUTTON_Q)
+                    FORWARD_BUTTON_Q.disabled = !this.canGoForward || !this.historyManager.canGoForward;
+            }
+            setupNavigationButtons() {
+                if (BACKWARD_BUTTON_Q) {
+                    BACKWARD_BUTTON_Q.addEventListener("click", () => this.goBackward());
+                    console.log("Backward button listener attached.");
+                }
+                if (FORWARD_BUTTON_Q) {
+                    FORWARD_BUTTON_Q.addEventListener("click", () => this.goForward());
+                    console.log("Forward button listener attached.");
+                }
+            }
+            goToPage(targetPageName) {
+                if (!this.isRestating) {
+                    this.unlockNavigation();
+                    let snapshot = this.variablesManager.getSnapShot();
+                    this.historyManager.push(this.currentPage, snapshot);
+                }
+                if (targetPageName === "empty")
+                    return;
+                this.currentPage = targetPageName;
+                this.domRenderer.renderPage(targetPageName);
+                this.setUpPage();
+            }
+            goBackward() {
+                if (!this.canGoBackward)
+                    return;
+                let snapshot = this.variablesManager.getSnapShot();
+                const previousPage = this.historyManager.goBack(this.currentPage, snapshot);
+                if (previousPage) {
+                    this.variablesManager.restoreSnapShot(previousPage.variableSnapShot);
+                    this.currentPage = previousPage.pageName;
+                    this.domRenderer.renderPage(this.currentPage);
+                    this.updateEspecialPageVariables(this.el);
+                    this.variablesManager.showVariablesValue();
+                    this.initializeLoops();
+                    this.domRenderer.disableAllFaultyPageLinks();
+                    this.domRenderer.hideAppendLinkContent();
+                    this.updateNavigationButtons();
+                }
+            }
+            goForward() {
+                if (!this.canGoForward)
+                    return;
+                let snapshot = this.variablesManager.getSnapShot();
+                const nextPage = this.historyManager.goForward(this.currentPage, snapshot);
+                if (nextPage) {
+                    this.variablesManager.restoreSnapShot(nextPage.variableSnapShot);
+                    this.currentPage = nextPage.pageName;
+                    this.domRenderer.renderPage(this.currentPage);
+                    this.updateEspecialPageVariables(this.el);
+                    this.variablesManager.showVariablesValue();
+                    this.initializeLoops();
+                    this.domRenderer.disableAllFaultyPageLinks();
+                    this.domRenderer.hideAppendLinkContent();
+                    this.updateNavigationButtons();
+                }
+            }
+            getCurrentPageNameFromDOM() {
+                return this.domRenderer.getCurrentPageName();
+            }
+            appendPageContent(appendLink) {
+                const content = this.domRenderer.getAppendContentElements(appendLink);
+                content.forEach((element) => {
+                    element.style.display = "";
+                });
+                appendLink.setAttribute("aria-expanded", "true");
+            }
+            expandPageContent(expandLink) {
+                const targetPage = expandLink.dataset.target;
+                if (!targetPage)
+                    return;
+                const content = this.domRenderer.getPageContent(targetPage);
+                if (content === null) {
+                    console.error(`ERROR: Page not found ${targetPage}`);
+                    return;
+                }
+                const dialog = this.openOrCreateDialog(`modal-${targetPage}`);
+                if (!dialog)
+                    return;
+                let contentDiv = dialog.querySelector(".moira-dialog-content");
+                if (!contentDiv) {
+                    contentDiv = document.createElement("div");
+                    contentDiv.className = "moira-dialog-content";
+                    dialog.appendChild(contentDiv);
+                }
+                contentDiv.innerHTML = content;
+                if (!dialog.open)
+                    dialog.showModal();
+            }
+            openOrCreateDialog(dialogId) {
+                const existingDialog = document.getElementById(dialogId);
+                if (existingDialog) {
+                    if (!existingDialog.open)
+                        existingDialog.showModal();
+                    return existingDialog;
+                }
+                const dialog = document.createElement("dialog");
+                dialog.id = dialogId;
+                dialog.classList.add("moira-dialog");
+                const headerDiv = document.createElement("div");
+                headerDiv.className = "moira-dialog-header";
+                headerDiv.appendChild(this.createCloseButton(dialog));
+                dialog.appendChild(headerDiv);
+                document.body.appendChild(dialog);
+                dialog.showModal();
+                return dialog;
+            }
+            createCloseButton(dialog) {
+                const closeButton = document.createElement("button");
+                closeButton.className = "moira-dialog-close";
+                closeButton.setAttribute("aria-label", "Close dialog");
+                closeButton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+                closeButton.onclick = () => dialog.close();
+                return closeButton;
+            }
+            setupLiveReload() {
+                if (document.getElementById("moira-live-reload")) {
+                    return;
+                }
+                let lastModified = null;
+                if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+                    setInterval(async () => {
+                        try {
+                            const response = await fetch(window.location.href, {
+                                method: "HEAD"
+                            });
+                            const etag = response.headers.get("ETag") || response.headers.get("Last-Modified");
+                            if (lastModified && lastModified !== etag) {
+                                console.log("\uD83D\uDE80 Moira: Change detected, reloading...");
+                                window.location.reload();
+                            }
+                            lastModified = etag;
+                        } catch (e) { }
+                    }, 1000);
+                }
+            }
+            lockBackward() {
+                this.canGoBackward = false;
+                this.updateNavigationButtons();
+            }
+            lockForward() {
+                this.canGoForward = false;
+                this.updateNavigationButtons();
+            }
+            unlockNavigation() {
+                this.canGoBackward = true;
+                this.canGoForward = true;
+                this.updateNavigationButtons();
+            }
+            storySave() {
+                const currentPage = this.currentPage;
+                const snapShot = this.variablesManager.getSnapShot();
+                const storyStack = this.historyManager.getHistoryStack();
+                this.saveManager.saveGame(currentPage, snapShot, storyStack, 0);
+            }
+            replace() {
+                const replaceElements = document.querySelectorAll(REPLACE_FUNCTION_Q);
+                replaceElements.forEach((el) => {
+                    const targetPage = el.dataset.functionArg0;
+                    if (targetPage) {
+                        const content = this.domRenderer.getPageContent(targetPage);
+                        content ? el.outerHTML = content : el.remove();
+                    }
+                });
+            }
+            hasVisited() {
+                return this.historyManager.hasVisited(this.currentPage);
+            }
+            timesVisited(pageName) {
+                return this.historyManager.timesVisited(pageName ? pageName : this.currentPage);
+            }
+            lastVisited(pageName) {
+                return this.historyManager.lastVisited(pageName ? pageName : this.currentPage);
+            }
+            restartGameDialog() {
+                const dialog = this.openOrCreateDialog("moira-restart-game-dialog");
+                if (!dialog)
+                    return;
+                const restartQuestion = document.createElement("p");
+                restartQuestion.className = "moira-dialog-text";
+                restartQuestion.innerText = "Are you sure you want to restart the game? All the progress will be lost.";
+                const buttonsContainer = document.createElement("div");
+                buttonsContainer.className = "moira-dialog-button-container";
+                const cancelButton = this.createDialogButton("Cancel", "moira-safe-button", () => dialog.close());
+                const restartButton = this.createDialogButton("Restart", "moira-danger-button", () => this.restartGame(), () => dialog.close());
+                buttonsContainer.appendChild(cancelButton);
+                buttonsContainer.appendChild(restartButton);
+                dialog.appendChild(restartQuestion);
+                dialog.appendChild(buttonsContainer);
+            }
+            setUpPage(applyVariablesUpdates = true) {
+                const currentPageEl = STORY_CURRENT_PAGE_Q;
+                if (currentPageEl) {
+                    this.pageManager.setupSpecialTags(currentPageEl);
+                }
+                const allConditionals = document.querySelectorAll("[data-conditional]");
+                allConditionals.forEach((block) => this.conditionalManager.solveBlock(block));
+                const functions = this.functionManager.findFunctions();
+                if (functions) {
+                    functions.forEach((fn) => this.functionManager.handleFunction(fn));
+                }
+                if (applyVariablesUpdates)
+                    this.variablesManager.updateVariables();
+                this.inputManager.attachListener();
+                this.variablesManager.showVariablesValue();
+                this.initializeLoops();
+                this.domRenderer.disableAllFaultyPageLinks();
+                this.domRenderer.hideAppendLinkContent();
+                this.updateNavigationButtons();
+            }
+            loadGame(slot) {
+                const save = this.saveManager.loadGame(slot);
+                if (save === null) {
+                    console.error("Error");
+                    return;
+                }
+                const variables = save.variables;
+                const historyStack = save.historyStack;
+                const pageName = save.pageName;
+                this.variablesManager.restoreSnapShot(variables);
+                this.historyManager.restoreHistoryStack(historyStack);
+                this.updateEspecialPageVariables(this.el);
+                this.currentPage = pageName;
+                this.domRenderer.renderPage(pageName);
+                this.setUpPage(false);
+            }
+            buildSaveSlotLabel(slot) {
+                const slotLabel = document.createElement("div");
+                slotLabel.className = "moira-slot-label-content";
+                const label = document.createElement("p");
+                label.id = `moira-slot-label-${slot}`;
+                const save = this.saveManager.loadGame(slot);
+                if (save === null) {
+                    label.textContent = "Empty";
+                    slotLabel.append(label);
+                    return slotLabel;
+                }
+                const date = document.createElement("p");
+                date.id = `moira-slot-date-${slot}`;
+                label.textContent = save.pageName;
+                date.textContent = new Date(save.date).toLocaleString();
+                slotLabel.append(label);
+                slotLabel.append(date);
+                return slotLabel;
+            }
+            saveGameDialog() {
+                const dialog = this.openOrCreateDialog("moira-save-game-dialog");
+                if (!dialog)
+                    return;
+                const slotsRow = document.createElement("div");
+                slotsRow.className = "moira-save-slots-row";
+                const refresh = () => {
+                    slotsRow.replaceChildren();
+                    const autoTitle = document.createElement("p");
+                    autoTitle.className = "moira-save-section-title";
+                    autoTitle.textContent = "Auto save";
+                    slotsRow.appendChild(autoTitle);
+                    slotsRow.appendChild(this.buildSaveRow(0, refresh, () => dialog.close(), {
+                        saveable: false
+                    }));
+                    for (let slot = 1; slot <= PLAYER_SLOT_COUNT; slot++) {
+                        slotsRow.appendChild(this.buildSaveRow(slot, refresh, () => dialog.close(), {
+                            saveable: true
+                        }));
+                    }
+                };
+                dialog.appendChild(slotsRow);
+                refresh();
+            }
+            buildSaveRow(slot, refresh, close, opts) {
+                const bar = document.createElement("div");
+                bar.className = "moira-save-slot-bar";
+                bar.appendChild(this.buildSaveSlotLabel(slot));
+                const actions = document.createElement("div");
+                actions.className = "moira-save-slot-bar-actions";
+                const hasSave = this.saveManager.hasSave(slot);
+                if (opts.saveable) {
+                    const saveButton = this.createDialogButton("save", `moira-save-button-${slot}`, () => {
+                        this.saveManager.saveGame(this.currentPage, this.variablesManager.getSnapShot(), this.historyManager.getHistoryStack(), slot);
+                        refresh();
+                    });
+                    actions.appendChild(saveButton);
+                    const importButton = this.createDialogButton("import", `moira-import-button-${slot}`, () => {
+                        const importInput = document.createElement("input");
+                        importInput.type = "file";
+                        importInput.accept = "application/json";
+                        importInput.style.position = "fixed";
+                        importInput.style.left = "-9999px";
+                        importInput.style.top = "0";
+                        importInput.addEventListener("change", () => {
+                            document.body.removeChild(importInput);
+                            const file = importInput.files?.[0];
+                            if (!file)
+                                return;
+                            this.saveManager.importSaveFromFile(file, slot).then(() => {
+                                refresh();
+                            }).catch((e) => {
+                                console.error(`[Moira] Import failed for slot ${slot}:`, e);
+                            });
+                        });
+                        document.body.appendChild(importInput);
+                        importInput.click();
+                    });
+                    actions.appendChild(importButton);
+                    const pasteContainer = document.createElement("div");
+                    pasteContainer.style.display = "none";
+                    pasteContainer.style.marginTop = "0.5rem";
+                    const pasteArea = document.createElement("textarea");
+                    pasteArea.id = `moira-paste-textarea-${slot}`;
+                    pasteArea.rows = 4;
+                    pasteArea.placeholder = "Paste the save JSON here and click 'load-json'.";
+                    pasteArea.style.width = "100%";
+                    const pasteLoadButton = this.createDialogButton("load-json", `moira-paste-load-${slot}`, () => {
+                        if (!pasteArea.value.trim())
+                            return;
+                        const file = new File([pasteArea.value], "past-save.json", {
+                            type: "application/json"
+                        });
+                        this.saveManager.importSaveFromFile(file, slot).then(() => {
+                            pasteArea.value = "";
+                            refresh();
+                        }).catch((e) => {
+                            console.error(`[Moira] Paste failed for slot ${slot}:`, e);
+                        });
+                    });
+                    const pasteButton = this.createDialogButton("paste", `moira-paste-button-${slot}`, () => {
+                        pasteContainer.style.display = pasteContainer.style.display === "none" ? "block" : "none";
+                    });
+                    actions.appendChild(pasteButton);
+                    bar.appendChild(pasteContainer);
+                    pasteContainer.appendChild(pasteArea);
+                    pasteContainer.appendChild(pasteLoadButton);
+                }
+                const loadButton = this.createDialogButton("load", `moira-load-button-${slot}`, () => {
+                    this.loadGame(slot);
+                    refresh();
+                    close();
+                });
+                loadButton.disabled = !hasSave;
+                actions.appendChild(loadButton);
+                const exportButton = this.createDialogButton("export", `moira-export-button-${slot}`, () => {
+                    this.saveManager.exportSaveToFile(slot);
+                    refresh();
+                });
+                exportButton.disabled = !hasSave;
+                actions.appendChild(exportButton);
+                const deleteButton = this.createDialogButton("delete", `moira-delete-button-${slot}`, () => {
+                    this.saveManager.deleteSave(slot);
+                    refresh();
+                });
+                deleteButton.disabled = !hasSave;
+                actions.appendChild(deleteButton);
+                bar.appendChild(actions);
+                return bar;
+            }
+            createDialogButton(label, id, ...onClicks) {
+                const button = document.createElement("button");
+                button.className = "moira-buttons";
+                button.id = id;
+                button.type = "button";
+                button.innerText = label;
+                onClicks.forEach((handler) => button.addEventListener("click", handler));
+                return button;
+            }
+            restartGame() {
+                this.isRestating = true;
+                this.historyManager.historyReset();
+                this.variablesManager.variablesReset();
+                this.variablesManager.registerAllVariables();
+                this.goToPage("start");
+                this.isRestating = false;
+            }
+            handleSystemCommand(cmd) {
+                console.warn(`[MOIRA] System command "${cmd.name} ${cmd.target}" not implemented yet — ignored.`);
+            }
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            window.moira = new MoiraEngine;
+        });
+    </script>
+
+
+    <script id="moira-live-reload">
+        new EventSource('/__moira_reload').onmessage = () => {
+            window.location.reload(`?v=${Date.now()}`);
+        };
+    </script>
+</body>
+
+</html>

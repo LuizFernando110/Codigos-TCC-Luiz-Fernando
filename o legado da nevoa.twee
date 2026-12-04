@@ -1,0 +1,182 @@
+:: StoryData
+{
+  "ifid": "D674C58C-DEFA-4F70-B7A2-27742220C0FC",
+  "format": "SugarCube",
+  "format-version": "2.36.1",
+  "start": "start"
+}
+
+:: StoryTitle
+O Legado da Névoa
+
+:: StoryInit
+<<set $vida to 100>>
+<<set $ouro to 50>>
+<<set $nome to "">>
+<<set $tem_chave to false>>
+<<set $apelidos to ["Guerreiro", "Sombra"]>>
+<<set $inventario to []>>
+<<set $pocoes to 0>>
+<<set $tentativas to 3>>
+<<set $idade to 0>>
+<<set $aceito to false>>
+<<cacheaudio "porta" "porta.mp3">>
+<<cacheaudio "vento" "vento.mp3">>
+<<cacheaudio "taverna" "taverna.mp3">>
+
+:: StoryBanner
+⭐ O Legado da Névoa — Viajante: $nome
+
+:: StoryMenu
+[[Opções->opcoes]]
+
+:: StoryCaption
+Vida= $vida
+Ouro= $ouro
+Poções= $pocoes
+<<if $tem_chave>>
+    Chave obtida!
+<</if>>
+
+:: PassageFooter
+© 2026 O Legado da Névoa — autor: Luiz
+
+:: start
+! ✨ O Legado da Névoa
+
+A vila de **Alvorada** dorme sob uma névoa que nenhum morador consegue atravessar.
+Dizem que além dela existe um antigo //legado// perigosamente brilhante.
+
+Antes de partir, apresente-se:
+
+<<textbox "$nome" "" autofocus>>
+<<numberbox "$idade" 0>>
+
+<img src="vilarejo.png" width="520" class="cenario">
+
+O conselho da vila está reunido. Três caminhos se abrem:
+
+* <<link "Entrar na taverna" "taverna">><<set $ouro -= 10>><<audio "porta" play>><</link>>
+* <<link "Atravessar a floresta" "floresta">><<audio "vento" play>><</link>>
+* [[Visitar as opções->opcoes]]
+
+:: taverna
+! A Taverna do Gato Esquecido
+
+O cheiro de hidromel toma conta do salão.
+
+<<if $ouro >= 20>>
+    Você pode pagar uma rodada de hidromel.
+    * <<link "Beber hidromel" "taverna">><<set $ouro -= 20>><<set $vida += 15>><<audio "taverna" play>><</link>>
+    * <<link "Comprar poção" "mercado">><<set $ouro -= 30>><<set $pocoes += 1>><</link>>
+<<elseif $ouro >= 10>>
+    Você quase não tem ouro, mas ainda pode contar uma história em troca de uma sopa.
+    * <<link "Contar uma história" "taverna">><<set $vida += 10>><</link>>
+<<else>>
+    O taverneiro balança a cabeça. Seu bolso está vazio.
+    * <<link "Pedir encarecidamente" "taverna">><<set $vida -= 5>><</link>>
+<</if>>
+
+Ouve-se um sussurro sobre a chave da névoa.
+
+<<link "Escutar o sussurro">>
+    <<replace "#sussurro">>Você ouve falar de um mapa escondido na floresta...<</replace>>
+<</link>>
+<span id="sussurro"></span>
+
+<<link "Ler o pergaminho dobrado">><<script>>Dialog.setup("O Pergaminho Dobrado"); Dialog.wiki(Story.get("carta").processText()); Dialog.open();<</script>><</link>>
+
+* [[Sair para a floresta->floresta]]
+
+:: floresta
+! A Floresta da Névoa
+
+Árvores tortas formam um teto denso. A névoa aqui é espessa.
+
+<<for $tentativas > 0>>
+    Você procura uma saída... $tentativas tentativa(s) restante(s).
+    <<set $tentativas -= 1>>
+<</for>>
+
+Você encontra uma clareira com um baú de pedra.
+
+<<link "Abrir o baú">>
+    <<set $ouro += 25>>
+    <<set $inventario.push("mapa")>>
+    <<replace "#bau">>Você encontrou 25 moedas de ouro e um mapa!<</replace>>
+<</link>>
+<span id="bau"></span>
+
+<<link "Examinar a fenda escura">><<script>>Dialog.setup("A Fenda Negra"); Dialog.wiki(Story.get("caverna").processText()); Dialog.open();<</script>><</link>>
+
+Seu inventário agora carrega:
+<<for _i to 0; _i < $inventario.length; _i++>>
+* $inventario[_i]
+<</for>>
+
+<<if $pocoes > 0>>
+    Você carrega $pocoes poção(ões) consigo.
+<</if>>
+
+* [[Voltar à vila->start]]
+
+:: carta
+> "Quem segue a névoa sem a chave nunca mais volta."
+
+:: caverna [noreturn]
+! A Fenda Negra
+
+A fenda engole a luz. Lá dentro, um portão trancado impede o avanço.
+
+<<if $tem_chave>>
+    A chave gira na fechadura com um clique seco. ✨
+    * [[Entrar no salão do legado->fim]]
+<<else>>
+    O portão é maciço e sem fechadura aparente.
+    <<for _i to 1; _i <= 3; _i++>>
+        Você tenta forçar o portão... _i
+        <<if _i == 2>><<break>><</if>>
+    <</for>>
+    Sem a chave, não há passagem. 😢
+    * [[Recomeçar do começo->start]]
+<</if>>
+
+:: opcoes
+! Opções
+
+Como $nome prefere caminhar?
+
+<<textbox "$apelidos[0]" $apelidos[0]>>
+<<checkbox "$aceito" false true>> Aceito o destino
+
+Você também pode ajustar sua sorte: <<numberbox "$ouro" $ouro>>
+
+* [[Voltar para a vila->start]]
+
+:: mercado
+! Mercado da Feira
+
+Uma banca ambulante brilha com frascos coloridos.
+
+* <<link "Comprar poção" "mercado">><<set $ouro -= 30>><<set $pocoes += 1>><</link>>
+* [[Ir para a floresta->floresta]]
+
+:: fim
+! 🏆 O Salão do Legado
+
+No centro da câmara, um artefato flutua acima de um altar.
+
+Sua jornada em números:
+* Vida final: $vida
+* Ouro final: $ouro
+* Poções: $pocoes
+* Apelido favorito: $apelidos[0]
+
+<<if $vida > 50 and $ouro >= 50>>
+    Você termina a lenda como uma figura iluminada. 👍
+<<elseif $vida > 0>>
+    Vivo, ainda que no limite — a lenda continua. 😊
+<<else>>
+    A névoa o envolve por último... 😢
+<</if>>
+

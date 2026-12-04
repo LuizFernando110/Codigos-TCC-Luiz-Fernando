@@ -1,0 +1,194 @@
+@data
+title: O Legado da Névoa
+subtitle: Uma jornada de escolhas
+favicon: /assets/legado.png
+author: Luiz
+description: Uma aventura de fantasia sobre coragem, ouro e escolhas.
+language: pt-br
+version: 1.0
+
+@variables
+`` $vida set to 100 ``
+`` $ouro set to 50 ``
+`` $nome set to '' ``
+`` $tem_chave set to false ``
+`` $apelidos set to ['Guerreiro', 'Sombra'] ``
+`` $inventario set to [] ``
+`` $pocoes set to 0 ``
+`` $tentativas set to 3 ``
+
+@header
+:star: O Legado da Névoa — Viajante: $nome
+
+@menu
+`` => Opções (opcoes) ``{class="as-button"}
+
+@stats
+Vida= $vida
+
+Ouro= $ouro
+
+Poções= $pocoes
+
+if $tem_chave:
+    Chave obtida!
+endif;
+
+@footer
+© 2026 O Legado da Névoa — autor: Luiz
+
+@start #storySave
+# :sparkles: O Legado da Névoa
+
+A vila de **Alvorada** dorme sob uma névoa que nenhum morador consegue atravessar.
+Dizem que além dela existe um antigo *legado* perigosamente brilhante.
+
+Antes de partir, apresente-se:
+
+__$nome(Seu nome){type="text" .input-big required}
+__$idade(Idade){type="number" min="0" max="120"}
+
+image("vilarejo.png"){width="520" .cenario}
+
+O conselho da vila está reunido. Três caminhos se abrem:
+
+`` => Entrar na taverna (taverna) | $ouro sub 10 | playSound(porta, 1) ``
+`` => Atravessar a floresta (floresta) | playSound(vento, 1) ``
+`` => Visitar as opções (opcoes) ``
+
+@taverna
+# A Taverna do Gato Esquecido
+
+O cheiro de hidromel toma conta do salão.
+
+if $ouro >= 20:
+    Você pode pagar uma rodada de hidromel.
+
+    `` => Beber hidromel (taverna) | $ouro sub 20 | $vida add 15 | playSound(taverna, 1) ``
+
+    `` => Comprar poção (mercado) | $ouro sub 30 | $pocoes add 1 ``
+
+elif $ouro >= 10:
+    Você quase não tem ouro, mas ainda pode contar uma história em troca de uma sopa.
+
+    `` => Contar uma história (taverna) | $vida add 10 ``
+
+else:
+    O taverneiro balança a cabeça. Seu bolso está vazio.
+
+    `` => Pedir encarecidamente (taverna) | $vida sub 5 ``
+
+endif;
+
+Ouve-se um sussurro sobre a chave da névoa.
+
+`` =v Escutar o sussurro ``
+
+`` < Ler o pergaminho dobrado (carta) > ``
+
+`` => Sair para a floresta (floresta) ``
+
+@floresta
+# A Floresta da Névoa
+
+Árvores tortas formam um teto denso. A névoa aqui é espessa.
+
+while $tentativas > 0:
+    Você procura uma saída... $tentativas tentativa(s) restante(s).
+    `` $tentativas sub 1 ``
+endwhile;
+
+Você encontra uma clareira com um baú de pedra.
+
+`` =v Abrir o baú | $ouro add 25 | $inventario set to ['mapa'] ``
+
+`` < Examinar a fenda escura (caverna) > ``
+
+Seu inventário agora carrega:
+
+for $item in $inventario:
+    - $item
+endfor;
+
+if $pocoes > 0:
+    Você carrega $pocoes poção(ões) consigo.
+endif;
+
+`` => Voltar à vila (start) ``
+
+@carta
+# O Pergaminho Dobrado
+
+A tinta antiga revela um aviso:
+
+> "Quem segue a névoa sem a chave nunca mais volta."
+
+`` => Voltar (taverna) ``
+
+@caverna #noReturn
+# A Fenda Negra
+
+A fenda engole a luz. Lá dentro, um portão trancado impede o avanço.
+
+if $tem_chave:
+    A chave gira na fechadura com um clique seco. :sparkles:
+
+    `` => Entrar no salão do legado (fim) ``
+
+else:
+    O portão é maciço e sem fechadura aparente.
+
+    for $i in 3:
+        Você tenta forçar o portão... $i
+
+        if $i == 2:
+            break;
+        endif;
+    endfor;
+
+    Sem a chave, não há passagem. :cry:
+
+    `` => Recomeçar do começo (start) ``
+
+endif;
+
+@opcoes
+# Opções
+
+Como $nome prefere caminhar?
+
+`` __$apelidos[0](Renomear primeiro apelido){type="text"} ``
+`` __$aceito(Aceito o destino){type="checkbox"} ``
+
+Você também pode ajustar sua sorte: __$ouro(Ouro){type="number"}
+
+`` => Voltar para a vila (start) ``
+
+@mercado
+# Mercado da Feira
+
+Uma banca ambulante brilha com frascos coloridos.
+
+`` => Comprar poção (mercado) | $ouro sub 30 | $pocoes add 1 ``
+`` => Ir para a floresta (floresta) ``
+
+@fim
+# :trophy: O Salão do Legado
+
+No centro da câmara, um artefato flutua acima de um altar.
+
+Sua jornada em números:
+
+- Vida final: $vida
+- Ouro final: $ouro
+- Poções: $pocoes
+- Apelido favorito: $apelidos[0]
+
+if $vida > 50 and $ouro >= 50:
+    Você termina a lenda como uma figura iluminada. :thumbsup:
+elif $vida > 0:
+    Vivo, ainda que no limite — a lenda continua. :smile:
+else:
+    A névoa o envolve por último... :cry:
+endif;
+
